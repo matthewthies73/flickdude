@@ -1,4 +1,3 @@
-
 import { HomeResponseSchema } from '../types/curation';
 import fallbackJson from '../data/homeFallback.json';
 import { DroppedPart, parseHome } from './curation';
@@ -16,10 +15,22 @@ const validHome = () => ({
       title: 'Staff Picks',
       type: 'manual',
       items: [
-        { tmdbId: 1, mediaType: 'movie', title: 'One', year: 2001,
-          posterPath: '/one.jpg', playback: { type: 'providers' } },
-        { tmdbId: 2, mediaType: 'movie', title: 'Two', year: 2002,
-          posterPath: '/two.jpg', playback: { type: 'archive', id: 'two_film' } },
+        {
+          tmdbId: 1,
+          mediaType: 'movie',
+          title: 'One',
+          year: 2001,
+          posterPath: '/one.jpg',
+          playback: { type: 'providers' },
+        },
+        {
+          tmdbId: 2,
+          mediaType: 'movie',
+          title: 'Two',
+          year: 2002,
+          posterPath: '/two.jpg',
+          playback: { type: 'archive', id: 'two_film' },
+        },
       ],
     },
   ],
@@ -34,13 +45,12 @@ describe('parseHome (U-08)', () => {
     const home = parseHome(input, { onDrop });
 
     expect(home.lanes).toHaveLength(1);
-    expect(home.lanes[0].items.map(i => i.tmdbId)).toEqual([1]);
+    expect(home.lanes[0].items.map((i) => i.tmdbId)).toEqual([1]);
     expect(onDrop).toHaveBeenCalledTimes(1);
     expect(onDrop).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'item', laneId: 'staff-picks', index: 1 }),
     );
   });
 
-  // TODO: 
-
+  // TODO:
 });

@@ -5,8 +5,8 @@
  * Placeholder: waits 2 seconds to stand in for real loading.
  */
 export async function prepareApp(): Promise<void> {
-  await new Promise<void>(resolve => {
-    console.debug("prepareApp", "preparing app through bootstrap...");
+  await new Promise<void>((resolve) => {
+    console.debug('prepareApp', 'preparing app through bootstrap...');
     setTimeout(resolve, 2000);
   });
 }

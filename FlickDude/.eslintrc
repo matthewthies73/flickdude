@@ -3,7 +3,8 @@
   "extends": [
     "@react-native",
     "eslint:recommended",
-    "plugin:@amazon-devices/eslint-plugin-kepler/kepler"
+    "plugin:@amazon-devices/eslint-plugin-kepler/kepler",
+    "plugin:prettier/recommended"
   ],
   "overrides": [
     {

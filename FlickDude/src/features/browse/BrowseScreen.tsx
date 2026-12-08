@@ -87,9 +87,7 @@ function RetryButton({ onPress }: { onPress: () => void }) {
       onBlur={() => setFocused(false)}
       style={[styles.button, focused && styles.buttonFocused]}
     >
-      <Text style={[styles.buttonText, focused && styles.buttonTextFocused]}>
-        Try again
-      </Text>
+      <Text style={[styles.buttonText, focused && styles.buttonTextFocused]}>Try again</Text>
     </Pressable>
   );
 }

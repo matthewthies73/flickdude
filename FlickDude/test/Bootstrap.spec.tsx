@@ -1,22 +1,21 @@
 import * as React from 'react';
-import {Text} from 'react-native';
-import {act, render} from '@testing-library/react-native';
+import { Text } from 'react-native';
+import { act, render } from '@testing-library/react-native';
 import * as kepler from '@amazon-devices/react-native-kepler';
 
 import Bootstrap from '../src/bootstrap/Bootstrap';
 
-const {__hideSplashScreen: hideSplashScreen, usePreventHideSplashScreen} =
-  kepler as unknown as {
-    __hideSplashScreen: jest.Mock;
-    usePreventHideSplashScreen: jest.Mock;
-  };
+const { __hideSplashScreen: hideSplashScreen, usePreventHideSplashScreen } = kepler as unknown as {
+  __hideSplashScreen: jest.Mock;
+  usePreventHideSplashScreen: jest.Mock;
+};
 
 describe('Bootstrap', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('holds the splash until prepare resolves, then renders children and hides it', async () => {
     let finish!: () => void;
-    const prepare = () => new Promise<void>(resolve => (finish = resolve));
+    const prepare = () => new Promise<void>((resolve) => (finish = resolve));
 
     const screen = render(
       <Bootstrap prepare={prepare}>

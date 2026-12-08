@@ -1,9 +1,9 @@
-import React, {ReactNode, useEffect, useState} from 'react';
+import React, { ReactNode, useEffect, useState } from 'react';
 import {
   useHideSplashScreenCallback,
   usePreventHideSplashScreen,
 } from '@amazon-devices/react-native-kepler';
-import {prepareApp} from './prepareApp';
+import { prepareApp } from './prepareApp';
 
 type BootstrapProps = {
   children: ReactNode;
@@ -15,10 +15,7 @@ type BootstrapProps = {
  * Owns app startup: keeps the native splash screen up while `prepare` runs,
  * then renders `children` and hides the splash.
  */
-export default function Bootstrap({
-  children,
-  prepare = prepareApp,
-}: BootstrapProps) {
+export default function Bootstrap({ children, prepare = prepareApp }: BootstrapProps) {
   // Must run on the first render of the root, before the splash auto-hides.
   usePreventHideSplashScreen();
   const hideSplashScreen = useHideSplashScreenCallback();
@@ -27,7 +24,7 @@ export default function Bootstrap({
   useEffect(() => {
     let cancelled = false;
     prepare()
-      .catch(error => {
+      .catch((error) => {
         // Never leave the user stuck on the splash: log and continue.
         console.error('Bootstrap: startup preparation failed', error);
       })

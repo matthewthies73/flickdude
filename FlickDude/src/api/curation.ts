@@ -24,7 +24,10 @@ export const SUPPORTED_SCHEMA_VERSION = 1;
 
 /** The response as a whole is unusable; the caller should use cache/fallback. */
 export class HomeParseError extends Error {
-  constructor(message: string, readonly issues?: z.core.$ZodIssue[]) {
+  constructor(
+    message: string,
+    readonly issues?: z.core.$ZodIssue[],
+  ) {
     super(message);
     this.name = 'HomeParseError';
   }
@@ -70,9 +73,7 @@ const isKnownLaneType = (type: string): boolean =>
   (KNOWN_LANE_TYPES as readonly string[]).includes(type);
 
 const describe = (error: z.ZodError): string =>
-  error.issues
-    .map(issue => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
-    .join('; ');
+  error.issues.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`).join('; ');
 
 // ---------------------------------------------------------------------------
 // parseHome
@@ -91,8 +92,7 @@ export function parseHome(
     );
   }
 
-  const { schemaVersion, version, publishedAt, lanes: rawLanes } =
-    envelope.data;
+  const { schemaVersion, version, publishedAt, lanes: rawLanes } = envelope.data;
 
   if (schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
     throw new HomeParseError(
