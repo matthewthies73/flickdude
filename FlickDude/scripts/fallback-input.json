@@ -1,0 +1,47 @@
+{
+  "lanes": [
+    {
+      "id": "free-classics",
+      "title": "Watch Free Now",
+      "type": "free",
+      "items": [
+        { "title": "Night of the Living Dead", "year": 1968, "mediaType": "movie" },
+        { "title": "His Girl Friday", "year": 1940, "mediaType": "movie", "archiveId": "his_girl_friday" },
+        { "title": "Nosferatu", "year": 1922, "mediaType": "movie" },
+        { "title": "The General", "year": 1926, "mediaType": "movie" },
+        { "title": "Detour", "year": 1945, "mediaType": "movie" },
+        { "title": "Charade", "year": 1963, "mediaType": "movie" },
+        { "title": "The Little Shop of Horrors", "year": 1960, "mediaType": "movie" },
+        { "title": "Plan 9 from Outer Space", "year": 1957, "mediaType": "movie" }
+      ]
+    },
+    {
+      "id": "staff-picks",
+      "title": "Staff Picks",
+      "type": "manual",
+      "items": [
+        { "title": "Inception", "year": 2010, "mediaType": "movie" },
+        { "title": "The Matrix", "year": 1999, "mediaType": "movie" },
+        { "title": "Spirited Away", "year": 2001, "mediaType": "movie" },
+        { "title": "Mad Max: Fury Road", "year": 2015, "mediaType": "movie" },
+        { "title": "Parasite", "year": 2019, "mediaType": "movie" },
+        { "title": "Arrival", "year": 2016, "mediaType": "movie" },
+        { "title": "Coco", "year": 2017, "mediaType": "movie" },
+        { "title": "Everything Everywhere All at Once", "year": 2022, "mediaType": "movie", "noPoster": true }
+      ]
+    },
+    {
+      "id": "great-tv",
+      "title": "Great TV",
+      "type": "manual",
+      "items": [
+        { "title": "Breaking Bad", "year": 2008, "mediaType": "tv" },
+        { "title": "The Office", "year": 2005, "mediaType": "tv" },
+        { "title": "Stranger Things", "year": 2016, "mediaType": "tv" },
+        { "title": "Severance", "year": 2022, "mediaType": "tv" },
+        { "title": "The Last of Us", "year": 2023, "mediaType": "tv" },
+        { "title": "Planet Earth", "year": 2006, "mediaType": "tv" }
+      ]
+    }
+  ]
+}

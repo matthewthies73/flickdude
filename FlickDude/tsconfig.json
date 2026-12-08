@@ -2,6 +2,8 @@
     "extends": "@react-native/typescript-config",
     "compilerOptions": {
         "jsx": "react",
+        "resolveJsonModule": true,
+        "strict": true,
         "types": ["jest", "@amazon-devices/react-native-kepler"], // Override "jest", "react-native" from @react-native/typescript-config
     },
 }

@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "version": "fallback-2026-12-08",
+  "publishedAt": "2026-12-08T16:48:27.680Z",
+  "lanes": [
+    {
+      "id": "free-classics",
+      "slug": "free-classics",
+      "title": "Watch Free Now",
+      "type": "free",
+      "items": [
+        {
+          "tmdbId": 10331,
+          "mediaType": "movie",
+          "title": "Night of the Living Dead",
+          "year": 1968,
+          "posterPath": "/cnVAhFo8S8tVQL91RKmK53ZoXUD.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Night.Of.The.Living.Dead_1080p"
+          }
+        },
+        {
+          "tmdbId": 3085,
+          "mediaType": "movie",
+          "title": "His Girl Friday",
+          "year": 1940,
+          "posterPath": "/lu86Y9zTPH3neCiUzLzHCEFHf7f.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "his_girl_friday"
+          }
+        },
+        {
+          "tmdbId": 653,
+          "mediaType": "movie",
+          "title": "Nosferatu",
+          "year": 1922,
+          "posterPath": "/zv7J85D8CC9qYagAEhPM63CIG6j.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Nosferatu_most_complete_version_93_mins."
+          }
+        },
+        {
+          "tmdbId": 961,
+          "mediaType": "movie",
+          "title": "The General",
+          "year": 1926,
+          "posterPath": "/4NmV1Wei4LxT2lpjViCAScgCZLq.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "The_General_Buster_Keaton"
+          }
+        },
+        {
+          "tmdbId": 20367,
+          "mediaType": "movie",
+          "title": "Detour",
+          "year": 1945,
+          "posterPath": "/gJb9HRAs1V4bA0VKsWpT6mhv2RT.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Detour"
+          }
+        },
+        {
+          "tmdbId": 4808,
+          "mediaType": "movie",
+          "title": "Charade",
+          "year": 1963,
+          "posterPath": "/qqaPjC5FQidtKY65jbAKZPiOTaS.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "turner_video_341"
+          }
+        },
+        {
+          "tmdbId": 24452,
+          "mediaType": "movie",
+          "title": "The Little Shop of Horrors",
+          "year": 1960,
+          "posterPath": "/s9MrumN9oCfv1rFoEvMLwucWD7V.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "The_Little_Shop_of_Horrors.mpeg"
+          }
+        },
+        {
+          "tmdbId": 10513,
+          "mediaType": "movie",
+          "title": "Plan 9 from Outer Space",
+          "year": 1957,
+          "posterPath": "/bmicZi7PvlnZ9rZqp6QXN2Db0pT.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "plan.-9.-from.-outer.-space.-1957"
+          }
+        }
+      ]
+    },
+    {
+      "id": "staff-picks",
+      "slug": "staff-picks",
+      "title": "Staff Picks",
+      "type": "manual",
+      "items": [
+        {
+          "tmdbId": 27205,
+          "mediaType": "movie",
+          "title": "Inception",
+          "year": 2010,
+          "posterPath": "/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 603,
+          "mediaType": "movie",
+          "title": "The Matrix",
+          "year": 1999,
+          "posterPath": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 129,
+          "mediaType": "movie",
+          "title": "Spirited Away",
+          "year": 2001,
+          "posterPath": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 76341,
+          "mediaType": "movie",
+          "title": "Mad Max: Fury Road",
+          "year": 2015,
+          "posterPath": "/ulcAi4dKpAjHwYGS08vNyx9H6I9.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 496243,
+          "mediaType": "movie",
+          "title": "Parasite",
+          "year": 2019,
+          "posterPath": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 329865,
+          "mediaType": "movie",
+          "title": "Arrival",
+          "year": 2016,
+          "posterPath": "/pEzNVQfdzYDzVK0XqxERIw2x2se.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 354912,
+          "mediaType": "movie",
+          "title": "Coco",
+          "year": 2017,
+          "posterPath": "/6Ryitt95xrO8KXuqRGm1fUuNwqF.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 545611,
+          "mediaType": "movie",
+          "title": "Everything Everywhere All at Once",
+          "year": 2022,
+          "posterPath": null,
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "great-tv",
+      "slug": "great-tv",
+      "title": "Great TV",
+      "type": "manual",
+      "items": [
+        {
+          "tmdbId": 1396,
+          "mediaType": "tv",
+          "title": "Breaking Bad",
+          "year": 2008,
+          "posterPath": "/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 2316,
+          "mediaType": "tv",
+          "title": "The Office",
+          "year": 2005,
+          "posterPath": "/dg9e5fPRRId8PoBE0F6jl5y85Eu.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 66732,
+          "mediaType": "tv",
+          "title": "Stranger Things",
+          "year": 2016,
+          "posterPath": "/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 95396,
+          "mediaType": "tv",
+          "title": "Severance",
+          "year": 2022,
+          "posterPath": "/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 100088,
+          "mediaType": "tv",
+          "title": "The Last of Us",
+          "year": 2023,
+          "posterPath": "/dmo6TYuuJgaYinXBPjrgG9mB5od.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1044,
+          "mediaType": "tv",
+          "title": "Planet Earth",
+          "year": 2006,
+          "posterPath": "/bNcNxUtZ520d5de5s78onoiSiwQ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    }
+  ]
+}
