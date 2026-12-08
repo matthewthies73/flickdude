@@ -33,6 +33,7 @@
     "@amazon-devices/react-navigation__react-native-tab-view": "~8.0.0",
     "@amazon-devices/react-navigation__routers": "~8.0.0",
     "@amazon-devices/react-navigation__stack": "~8.0.0",
+    "@amazon-devices/react-native-safe-area-context": "~8.0.9000000000",
     "@tanstack/react-query": "^5.108.6",
     "react": "19.2.0",
     "react-native": "0.83.0",
