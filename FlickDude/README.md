@@ -51,7 +51,7 @@ FlickDude/                 Vega app
     components/            shared UI (FocusableButton)
     data/homeFallback.json generated, do not edit by hand
     features/browse/       BrowseScreen, ContentRow, PosterCard, useHome
-    features/details/      DetailsScreen, useTitleDetails
+    features/details/      DetailsScreen, tabs, CastCrewPanel, AlsoWatchedPanel, useTitleDetails
     lib/                   queryClient, queryKeys
     navigation/            RootNavigator, param types
     theme/layout.ts        px() scaling and safe area

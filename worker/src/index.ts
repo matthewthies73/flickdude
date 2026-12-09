@@ -29,7 +29,13 @@ const error = (status: number, message: string) => json({ error: message }, stat
 const TITLE_ROUTE = /^\/v1\/title\/(movie|tv)\/(\d+)$/;
 
 async function handleTitle(mediaType: MediaType, id: number, env: Env): Promise<Response> {
-  const url = `${TMDB_BASE}/${mediaType}/${id}?append_to_response=credits&language=en-US`;
+  // One request carries everything the Details page needs. Age ratings live in
+  // different places for movies and TV; logos are filtered to English or language-less.
+  const extras = mediaType === 'movie' ? 'release_dates' : 'content_ratings';
+  const url =
+    `${TMDB_BASE}/${mediaType}/${id}` +
+    `?append_to_response=credits,images,recommendations,${extras}` +
+    `&include_image_language=en,null&language=en-US`;
 
   let upstream: Response;
   try {

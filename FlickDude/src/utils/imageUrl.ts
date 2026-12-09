@@ -8,6 +8,13 @@ const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/';
 export type PosterSize = 'w92' | 'w154' | 'w185' | 'w342' | 'w500' | 'w780' | 'original';
 export type BackdropSize = 'w300' | 'w780' | 'w1280' | 'original';
 
+// The logo sizes TMDB serves.
+export type LogoSize = 'w185' | 'w300' | 'w500' | 'original';
+
+export function logoUrl(path: string | null, size: LogoSize = 'w500'): string | null {
+  return path ? `${TMDB_IMAGE_BASE}${size}${path}` : null;
+}
+
 export function posterUrl(path: string | null, size: PosterSize = 'w342'): string | null {
   return path ? `${TMDB_IMAGE_BASE}${size}${path}` : null;
 }

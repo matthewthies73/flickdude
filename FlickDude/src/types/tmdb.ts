@@ -14,6 +14,24 @@ export const CastMemberSchema = z.object({
   profilePath: imagePath,
 });
 
+// Image paths are required here (unlike imagePath above): an entry without one is useless.
+const requiredImagePath = z.string().startsWith('/');
+
+// The title as stylized artwork (transparent PNG). aspectRatio = width / height.
+export const LogoSchema = z.object({
+  path: requiredImagePath,
+  aspectRatio: z.number().positive(),
+});
+
+// "Others also watched": a similar title, shown as a landscape thumbnail.
+export const RecommendationSchema = z.object({
+  tmdbId: z.number().int().positive(),
+  mediaType: MediaTypeSchema,
+  title: z.string().min(1),
+  year: z.number().int().nullable(),
+  backdropPath: requiredImagePath,
+});
+
 export const TitleDetailsSchema = z.object({
   schemaVersion: z.literal(1),
   tmdbId: z.number().int().positive(),
@@ -26,9 +44,19 @@ export const TitleDetailsSchema = z.object({
   genres: z.array(z.string()),
   backdropPath: imagePath,
   posterPath: imagePath,
+  // The fields below were added later. `.default()` lets a response from an
+  // older Worker (without them) still parse instead of breaking Details.
+  certification: z.string().nullable().default(null),
+  logo: LogoSchema.nullable().default(null),
+  directors: z.array(z.string()).default([]),
+  writers: z.array(z.string()).default([]),
+  creators: z.array(z.string()).default([]), // TV: "Created by"
   cast: z.array(CastMemberSchema),
+  recommendations: z.array(RecommendationSchema).default([]),
 });
 
 export type CastMember = z.infer<typeof CastMemberSchema>;
+export type Logo = z.infer<typeof LogoSchema>;
+export type Recommendation = z.infer<typeof RecommendationSchema>;
 export type TitleDetails = z.infer<typeof TitleDetailsSchema>;
 

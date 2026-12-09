@@ -9,6 +9,7 @@ type Props = {
     testID?: string;
     variant?: 'primary' | 'secondary';
     hasTVPreferredFocus?: boolean; // only works on first mount (Vega)
+    onFocus?: () => void;
 };
 
 export function FocusableButton({
@@ -17,6 +18,7 @@ export function FocusableButton({
     testID,
     variant = 'secondary',
     hasTVPreferredFocus = false,
+    onFocus,
 }: Props) {
     const [focused, setFocused] = useState(false);
     const primary = variant === 'primary';
@@ -29,7 +31,10 @@ export function FocusableButton({
             aria-label={label}
             hasTVPreferredFocus={hasTVPreferredFocus}
             onPress={onPress}
-            onFocus={() => setFocused(true)}
+            onFocus={() => {
+                setFocused(true);
+                onFocus?.();
+            }}
             onBlur={() => setFocused(false)}
             style={[
                 styles.button,
