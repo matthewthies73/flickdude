@@ -6,7 +6,9 @@
 // whole can't be trusted (wrong shape or an unsupported schemaVersion).
 
 import { z } from 'zod';
+import { API_BASE_URL } from '../config';
 import fallbackJson from '../data/homeFallback.json';
+import { getJson } from './http';
 import {
   HomeResponse,
   KNOWN_LANE_TYPES,
@@ -14,6 +16,7 @@ import {
   LaneItem,
   LaneItemSchema,
   LaneSchema,
+  ScreenName,
 } from '../types/curation';
 
 export const SUPPORTED_SCHEMA_VERSION = 1;
@@ -156,12 +159,42 @@ export function parseHome(
 }
 
 // ---------------------------------------------------------------------------
-// getHome: the fetcher useHome() calls
+// getScreen: the fetcher the screen hooks call
 // ---------------------------------------------------------------------------
 
-// For now this returns the bundled fallback. When the Worker is live, this is
-// the only function that changes: fetch /v1/home, parseHome() the body, and on
-// any error return parseHome(fallbackJson) instead.
-export async function getHome(): Promise<HomeResponse> {
-  return parseHome(fallbackJson);
+// Short, so a dead network can't hold the splash screen for long.
+const SCREEN_TIMEOUT_MS = 5_000;
+
+export type ScreenOptions = {
+  /** Most lanes to ask for (the Worker clamps this to 20). */
+  lanes: number;
+  /** Most items per lane (the Worker clamps this to 50). */
+  items: number;
+};
+
+/**
+ * Fetches a screen from the Worker. For `home`, ANY failure (offline, timeout,
+ * server error, unusable response) returns the bundled home instead, so the
+ * app always has something to show. Other screens have no bundled copy, so
+ * their errors propagate and the screen shows its own error state.
+ */
+export async function getScreen(
+  screen: ScreenName,
+  { lanes, items }: ScreenOptions,
+): Promise<HomeResponse> {
+  try {
+    const url = `${API_BASE_URL}/v1/screens/${screen}?lanes=${lanes}&items=${items}`;
+    const home = parseHome(await getJson(url, SCREEN_TIMEOUT_MS));
+    // parseHome() drops what it can't use; nothing left means the response is no good.
+    if (home.lanes.length === 0) {
+      throw new HomeParseError('Response had no usable lanes');
+    }
+    return home;
+  } catch (error) {
+    if (screen !== 'home') throw error;
+    if (__DEV__) {
+      console.warn('[getScreen] using the bundled home:', error);
+    }
+    return parseHome(fallbackJson);
+  }
 }

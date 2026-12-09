@@ -10,7 +10,7 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 
 | Area | State |
 |---|---|
-| Browse screen with curated lanes (bundled fallback data) | working |
+| Browse screen with curated lanes (Worker, bundled fallback) | working |
 | Details screen with TMDB metadata (via the Worker) | working |
 | Navigation (Browse > Details > Back, focus restored) | working |
 | Cloudflare Worker `flickdude-api` (title route) | deployed |
@@ -18,7 +18,7 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 | Cast row, provider buttons | planned |
 | Player (Internet Archive MP4) | planned |
 | Watchlist and settings (Zustand + MMKV) | planned |
-| Splash and bootstrap | built, not wired in yet |
+| Splash and bootstrap (prefetches home) | working |
 | `/v1/screens/<home\|movies\|series>` curation from the Worker | built, deploy and wire the app |
 | Automated tests (plan written) | on hold |
 
@@ -27,7 +27,7 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 ```
 Fire TV app (FlickDude/)                      Cloudflare Worker (worker/)             External
 -----------------------                       ---------------------------             --------
-Browse  --useHome-->  bundled fallback JSON   (later: GET /v1/home)
+Browse  --useHome-->  GET /v1/screens/home    (bundled fallback JSON if that fails)
 Details --useTitleDetails--> GET /v1/title/:mediaType/:id --> TMDB (token lives here)
 Player  (planned) ------------------------------------------------------------------> archive.org
 ```
@@ -47,7 +47,7 @@ FlickDude/                 Vega app
   src/
     App.tsx                providers + navigation
     api/                   http.ts, tmdb.ts, curation.ts
-    bootstrap/             splash manager (not wired in yet)
+    bootstrap/             splash manager and startup prefetch
     components/            shared UI (FocusableButton)
     data/homeFallback.json generated, do not edit by hand
     features/browse/       BrowseScreen, ContentRow, PosterCard, useHome

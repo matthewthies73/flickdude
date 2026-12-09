@@ -7,6 +7,7 @@ import {
   type Theme,
 } from '@amazon-devices/react-navigation__native';
 import { enableFreeze, enableScreens } from '@amazon-devices/react-native-screens';
+import Bootstrap from './bootstrap/Bootstrap';
 import { queryClient } from './lib/queryClient';
 import { RootNavigator } from './navigation/RootNavigator';
 
@@ -24,13 +25,17 @@ const navTheme: Theme = {
   },
 };
 
-// Final shape: QueryClientProvider > Bootstrap (splash) > NavigationContainer > screens
+// QueryClientProvider > Bootstrap (holds the splash, loads startup data) > NavigationContainer > screens
+// Bootstrap renders nothing until startup work is done, so the navigator, and
+// with it Browse's first focus, only mount once the home data is in the cache.
 export const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <NavigationContainer theme={navTheme}>
-        <RootNavigator />
-      </NavigationContainer>
+      <Bootstrap>
+        <NavigationContainer theme={navTheme}>
+          <RootNavigator />
+        </NavigationContainer>
+      </Bootstrap>
     </QueryClientProvider>
   );
 };

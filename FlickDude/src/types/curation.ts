@@ -80,6 +80,13 @@ export const HomeResponseSchema = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// Screens: the Worker serves each one at GET /v1/screens/<name>
+// ---------------------------------------------------------------------------
+
+// Keep in step with SCREENS in worker/src/screens.ts.
+export const SCREEN_NAMES = ['home', 'movies', 'series'] as const;
+
+// ---------------------------------------------------------------------------
 // Types (inferred)
 // ---------------------------------------------------------------------------
 
@@ -90,3 +97,4 @@ export type LaneItem = z.infer<typeof LaneItemSchema>;
 export type Lane = z.infer<typeof LaneSchema>;
 export type KnownLaneType = (typeof KNOWN_LANE_TYPES)[number];
 export type HomeResponse = z.infer<typeof HomeResponseSchema>;
+export type ScreenName = (typeof SCREEN_NAMES)[number];

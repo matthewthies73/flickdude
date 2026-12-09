@@ -87,13 +87,13 @@ Local Worker secrets go in `worker/.dev.vars` (gitignored). The `.env` for the f
 
 - `App.tsx`: QueryClientProvider > NavigationContainer > RootNavigator. `enableScreens()` and `enableFreeze(true)` at module level.
 - `navigation/`: `types.ts` (RootStackParamList: Browse, Details) and `RootNavigator.tsx` (JS stack, headers hidden).
-- `features/browse/`: `BrowseScreen`, `ContentRow`, `PosterCard`, `hooks/useHome.ts`.
+- `features/browse/`: `BrowseScreen`, `ContentRow`, `PosterCard`, `homeQuery.ts` (the one home query definition and `HOME_OPTIONS`, shared by `hooks/useHome.ts` and `prepareApp`).
 - `features/details/`: `DetailsScreen`, `hooks/useTitleDetails.ts` (retry rules: no retry on 4xx, one retry otherwise).
 - `api/`: `http.ts` (`getJson`, `ApiError` with kinds network/timeout/http/parse), `tmdb.ts` (`getTitleDetails`, calls the Worker),
-  `curation.ts` (`parseHome`, `getHome`, currently reads the bundled fallback).
+  `curation.ts` (`parseHome`; `getScreen(name, {lanes, items})` calls the Worker with a 5 s timeout and, for `home` only, falls back to the bundled `homeFallback.json` on ANY failure).
 - `types/`: `curation.ts` (Zod: Playback, LaneItem, Lane, HomeResponse) and `tmdb.ts` (Zod: TitleDetails). Both mirror the Worker.
 - `data/homeFallback.json`: generated, do not hand-edit. `scripts/` generates it.
-- `bootstrap/`: `Bootstrap.tsx` (splash manager) and `prepareApp.ts` (placeholder 2 s wait). **Not wired into App.tsx yet.**
+- `bootstrap/`: `Bootstrap.tsx` (splash manager) and `prepareApp.ts` (prefetches the home query, capped at 6 s). `App.tsx` nests `QueryClientProvider > Bootstrap > NavigationContainer`, so nothing navigable mounts until startup finishes. Add future startup work (restore Zustand/MMKV state) to `prepareApp`.
 - `theme/layout.ts`: `px()`, `SAFE_X`, `SAFE_Y`. `utils/imageUrl.ts`: `posterUrl`, `backdropUrl`.
 
 Worker (`worker/src`): `index.ts` (router: `GET /v1/title/(movie|tv)/<id>`, `GET /v1/screens/<home|movies|series>?lanes=N&items=M`, alias
@@ -142,7 +142,7 @@ The response contract is `TitleDetails` in `reshape.ts`. **Change it together wi
 Done: navigation (Browse > Details), fallback home, Zod contracts, `px()` scaling, Worker title route (deployed), title details on screen.
 
 Next, in order: regenerate the 15-lane fallback home and review the report, cast row, provider
-buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, wire Bootstrap and the splash, switch `getHome()` to the Worker's `/v1/home` (bundled fallback on error), then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
+buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
 
 Fallback home: `scripts/fallback-input.json` defines 15 lanes as **sources** (`manual`, `tmdb` = one list or discover request,
 `archive` = one collection search) with a `limit` (20 per TMDB lane, which is one request, so no paging; up to 40 for Archive lanes).
