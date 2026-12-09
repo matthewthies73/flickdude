@@ -38,6 +38,10 @@ const SCROLL_Y = HERO_HEIGHT - TABS_TOP_WHEN_SCROLLED;
 
 const LOGO_MAX_WIDTH = px(560);
 const LOGO_MAX_HEIGHT = px(170);
+// Top of the logo slot, as a fraction of screen height (0.2 puts the logo in the upper third; raise it to move the block down).
+// Widest the logo / facts / logline column gets.
+const INFO_MAX_WIDTH = px(780);
+const LOGO_TOP = 0.2;
 
 // 148 -> "2h 28m", 45 -> "45m"
 function formatRuntime(minutes: number): string {
@@ -148,8 +152,9 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
           testID="details-backdrop"
         />
       )}
-      <Image source={require('../../../assets/image/scrim_left.png')} style={styles.fill} resizeMode="stretch" />
-      <Image source={require('../../../assets/image/scrim_bottom.png')} style={styles.fill} resizeMode="stretch" />
+      {/* One baked scrim (left + bottom + radial), screen-proportioned and drawn with
+          cover: Vega ignores resizeMode="stretch", so tiny stretched gradients don't work. */}
+      <Image source={require('../../../assets/image/scrim.png')} style={styles.fill} resizeMode="cover" />
       <Animated.View pointerEvents="none" style={[styles.fill, styles.dimmer, { opacity: dim }]} />
 
       <ScrollView
@@ -159,6 +164,8 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.hero} testID="details-hero">
+          <View style={styles.info}>
+          <View style={styles.logoSlot}>
           {logo ? (
             <Image
               aria-label={title}
@@ -173,6 +180,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
               {title}
             </Text>
           )}
+          </View>
 
           {isFree && (
             <View style={styles.badge}>
@@ -193,7 +201,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
           </View>
 
           {data && data.overview !== '' && (
-            <Text style={styles.overview} numberOfLines={3} testID="details-overview">
+            <Text style={styles.overview} numberOfLines={4} testID="details-overview">
               {data.overview}
             </Text>
           )}
@@ -214,6 +222,8 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
               {__DEV__ ? `  (${error.message})` : ''}
             </Text>
           )}
+
+          </View>
 
           <View style={styles.buttons}>
             {isFree && (
@@ -283,16 +293,26 @@ const styles = StyleSheet.create({
   hero: {
     height: HERO_HEIGHT,
     paddingHorizontal: SAFE_X,
-    paddingBottom: px(28),
-    justifyContent: 'flex-end',
+    // The logo sits around mid-screen; the facts stack below it.
+    paddingTop: Math.round(SCREEN_HEIGHT * LOGO_TOP),
     // Keep text on the dark left side, like Starz.
     paddingRight: px(760),
+  },
+  info: {
+    flex: 1,
+    // Roughly as wide as the facts line, so the logline stays over the dark left side.
+    maxWidth: INFO_MAX_WIDTH,
+  },
+  // Fixed-height slot, logo bottom-aligned, so the facts start at the same place
+  // whatever the logo's shape.
+  logoSlot: {
+    height: LOGO_MAX_HEIGHT,
+    justifyContent: 'flex-end',
   },
   title: {
     color: colors.text,
     fontSize: px(64),
     fontWeight: '800',
-    marginBottom: px(16),
   },
   badge: {
     alignSelf: 'flex-start',
@@ -357,7 +377,11 @@ const styles = StyleSheet.create({
     fontSize: px(22),
     marginBottom: px(16),
   },
+  // Pinned to the bottom of the hero, just above the tab row.
   buttons: {
+    position: 'absolute',
+    left: SAFE_X,
+    bottom: px(28),
     flexDirection: 'row',
     gap: px(24),
   },
