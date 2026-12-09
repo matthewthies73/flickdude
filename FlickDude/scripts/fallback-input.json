@@ -1,47 +1,227 @@
 {
+  "_comment": "Input for scripts/build-fallback.mjs. Each lane has a source: manual (typed titles), tmdb (one TMDB list or discover request) or archive (one Internet Archive collection search). limit = max items kept in the lane. Titles are matched on TMDB; free lanes also need an .mp4 on archive.org.",
   "lanes": [
     {
       "id": "free-classics",
       "title": "Watch Free Now",
       "type": "free",
-      "items": [
-        { "title": "Night of the Living Dead", "year": 1968, "mediaType": "movie" },
-        { "title": "His Girl Friday", "year": 1940, "mediaType": "movie", "archiveId": "his_girl_friday" },
-        { "title": "Nosferatu", "year": 1922, "mediaType": "movie" },
-        { "title": "The General", "year": 1926, "mediaType": "movie" },
-        { "title": "Detour", "year": 1945, "mediaType": "movie" },
-        { "title": "Charade", "year": 1963, "mediaType": "movie" },
-        { "title": "The Little Shop of Horrors", "year": 1960, "mediaType": "movie" },
-        { "title": "Plan 9 from Outer Space", "year": 1957, "mediaType": "movie" }
-      ]
+      "limit": 20,
+      "source": {
+        "kind": "manual",
+        "items": [
+          { "title": "Night of the Living Dead", "year": 1968, "mediaType": "movie" },
+          { "title": "His Girl Friday", "year": 1940, "mediaType": "movie", "archiveId": "his_girl_friday" },
+          { "title": "Nosferatu", "year": 1922, "mediaType": "movie" },
+          { "title": "The General", "year": 1926, "mediaType": "movie" },
+          { "title": "Detour", "year": 1945, "mediaType": "movie" },
+          { "title": "Charade", "year": 1963, "mediaType": "movie" },
+          { "title": "The Little Shop of Horrors", "year": 1960, "mediaType": "movie" },
+          { "title": "Plan 9 from Outer Space", "year": 1957, "mediaType": "movie" },
+          { "title": "The Phantom of the Opera", "year": 1925, "mediaType": "movie" },
+          { "title": "Metropolis", "year": 1927, "mediaType": "movie" },
+          { "title": "A Trip to the Moon", "year": 1902, "mediaType": "movie" },
+          { "title": "The Cabinet of Dr. Caligari", "year": 1920, "mediaType": "movie" },
+          { "title": "Sherlock Jr.", "year": 1924, "mediaType": "movie" },
+          { "title": "The Kid", "year": 1921, "mediaType": "movie" },
+          { "title": "Carnival of Souls", "year": 1962, "mediaType": "movie" },
+          { "title": "D.O.A.", "year": 1949, "mediaType": "movie" },
+          { "title": "The Last Man on Earth", "year": 1964, "mediaType": "movie" },
+          { "title": "The Stranger", "year": 1946, "mediaType": "movie" },
+          { "title": "Reefer Madness", "year": 1936, "mediaType": "movie" },
+          { "title": "Safety Last!", "year": 1923, "mediaType": "movie" }
+        ]
+      }
+    },
+    {
+      "id": "free-feature-films",
+      "title": "Free Feature Films",
+      "type": "free",
+      "limit": 40,
+      "source": { "kind": "archive", "mediaType": "movie", "collection": "feature_films", "candidates": 100 }
+    },
+    {
+      "id": "free-scifi-horror",
+      "title": "Free Sci-Fi and Horror",
+      "type": "free",
+      "limit": 30,
+      "source": { "kind": "archive", "mediaType": "movie", "collection": "SciFi_Horror", "candidates": 80 }
     },
     {
       "id": "staff-picks",
       "title": "Staff Picks",
       "type": "manual",
-      "items": [
-        { "title": "Inception", "year": 2010, "mediaType": "movie" },
-        { "title": "The Matrix", "year": 1999, "mediaType": "movie" },
-        { "title": "Spirited Away", "year": 2001, "mediaType": "movie" },
-        { "title": "Mad Max: Fury Road", "year": 2015, "mediaType": "movie" },
-        { "title": "Parasite", "year": 2019, "mediaType": "movie" },
-        { "title": "Arrival", "year": 2016, "mediaType": "movie" },
-        { "title": "Coco", "year": 2017, "mediaType": "movie" },
-        { "title": "Everything Everywhere All at Once", "year": 2022, "mediaType": "movie", "noPoster": true }
-      ]
+      "limit": 20,
+      "source": {
+        "kind": "manual",
+        "items": [
+          { "title": "Inception", "year": 2010, "mediaType": "movie" },
+          { "title": "The Matrix", "year": 1999, "mediaType": "movie" },
+          { "title": "Spirited Away", "year": 2001, "mediaType": "movie" },
+          { "title": "Mad Max: Fury Road", "year": 2015, "mediaType": "movie" },
+          { "title": "Parasite", "year": 2019, "mediaType": "movie" },
+          { "title": "Arrival", "year": 2016, "mediaType": "movie" },
+          { "title": "Coco", "year": 2017, "mediaType": "movie" },
+          { "title": "Everything Everywhere All at Once", "year": 2022, "mediaType": "movie", "noPoster": true },
+          { "title": "Blade Runner 2049", "year": 2017, "mediaType": "movie" },
+          { "title": "Interstellar", "year": 2014, "mediaType": "movie" },
+          { "title": "The Dark Knight", "year": 2008, "mediaType": "movie" },
+          { "title": "Whiplash", "year": 2014, "mediaType": "movie" },
+          { "title": "Get Out", "year": 2017, "mediaType": "movie" },
+          { "title": "Dune", "year": 2021, "mediaType": "movie" },
+          { "title": "Pulp Fiction", "year": 1994, "mediaType": "movie" },
+          { "title": "Alien", "year": 1979, "mediaType": "movie" },
+          { "title": "Goodfellas", "year": 1990, "mediaType": "movie" },
+          { "title": "The Grand Budapest Hotel", "year": 2014, "mediaType": "movie" },
+          { "title": "Moonlight", "year": 2016, "mediaType": "movie" },
+          { "title": "Knives Out", "year": 2019, "mediaType": "movie" }
+        ]
+      }
     },
     {
       "id": "great-tv",
       "title": "Great TV",
       "type": "manual",
-      "items": [
-        { "title": "Breaking Bad", "year": 2008, "mediaType": "tv" },
-        { "title": "The Office", "year": 2005, "mediaType": "tv" },
-        { "title": "Stranger Things", "year": 2016, "mediaType": "tv" },
-        { "title": "Severance", "year": 2022, "mediaType": "tv" },
-        { "title": "The Last of Us", "year": 2023, "mediaType": "tv" },
-        { "title": "Planet Earth", "year": 2006, "mediaType": "tv" }
-      ]
+      "limit": 20,
+      "source": {
+        "kind": "manual",
+        "items": [
+          { "title": "Breaking Bad", "year": 2008, "mediaType": "tv" },
+          { "title": "The Office", "year": 2005, "mediaType": "tv" },
+          { "title": "Stranger Things", "year": 2016, "mediaType": "tv" },
+          { "title": "Severance", "year": 2022, "mediaType": "tv" },
+          { "title": "The Last of Us", "year": 2023, "mediaType": "tv" },
+          { "title": "Planet Earth", "year": 2006, "mediaType": "tv" },
+          { "title": "Better Call Saul", "year": 2015, "mediaType": "tv" },
+          { "title": "The Wire", "year": 2002, "mediaType": "tv" },
+          { "title": "The Sopranos", "year": 1999, "mediaType": "tv" },
+          { "title": "Succession", "year": 2018, "mediaType": "tv" },
+          { "title": "Chernobyl", "year": 2019, "mediaType": "tv" },
+          { "title": "Game of Thrones", "year": 2011, "mediaType": "tv" },
+          { "title": "Black Mirror", "year": 2011, "mediaType": "tv" },
+          { "title": "The Bear", "year": 2022, "mediaType": "tv" },
+          { "title": "Fargo", "year": 2014, "mediaType": "tv" },
+          { "title": "Arcane", "year": 2021, "mediaType": "tv" },
+          { "title": "Dark", "year": 2017, "mediaType": "tv" },
+          { "title": "Ted Lasso", "year": 2020, "mediaType": "tv" },
+          { "title": "Mad Men", "year": 2007, "mediaType": "tv" },
+          { "title": "Fleabag", "year": 2016, "mediaType": "tv" }
+        ]
+      }
+    },
+    {
+      "id": "trending-movies",
+      "title": "Trending Movies",
+      "type": "rule",
+      "limit": 20,
+      "source": { "kind": "tmdb", "mediaType": "movie", "endpoint": "/trending/movie/week" }
+    },
+    {
+      "id": "trending-tv",
+      "title": "Trending TV",
+      "type": "rule",
+      "limit": 20,
+      "source": { "kind": "tmdb", "mediaType": "tv", "endpoint": "/trending/tv/week" }
+    },
+    {
+      "id": "top-rated-movies",
+      "title": "Top Rated Movies",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": { "sort_by": "vote_average.desc", "vote_count.gte": "5000" }
+      }
+    },
+    {
+      "id": "scifi",
+      "title": "Sci-Fi Favorites",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": { "with_genres": "878", "sort_by": "vote_average.desc", "vote_count.gte": "3000" }
+      }
+    },
+    {
+      "id": "horror",
+      "title": "Horror Night",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": { "with_genres": "27", "sort_by": "vote_average.desc", "vote_count.gte": "2000" }
+      }
+    },
+    {
+      "id": "comedy",
+      "title": "Comedy Hits",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": { "with_genres": "35", "without_genres": "18,80", "sort_by": "vote_average.desc", "vote_count.gte": "3000" }
+      }
+    },
+    {
+      "id": "animation",
+      "title": "Animation",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": { "with_genres": "16", "sort_by": "vote_average.desc", "vote_count.gte": "2000" }
+      }
+    },
+    {
+      "id": "documentaries",
+      "title": "Documentaries",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": { "with_genres": "99", "without_genres": "10402", "sort_by": "vote_average.desc", "vote_count.gte": "500" }
+      }
+    },
+    {
+      "id": "action-80s",
+      "title": "80s Action",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "movie",
+        "endpoint": "/discover/movie",
+        "params": {
+          "with_genres": "28",
+          "primary_release_date.gte": "1980-01-01",
+          "primary_release_date.lte": "1989-12-31",
+          "sort_by": "vote_count.desc"
+        }
+      }
+    },
+    {
+      "id": "tv-scifi-fantasy",
+      "title": "Sci-Fi and Fantasy Series",
+      "type": "rule",
+      "limit": 20,
+      "source": {
+        "kind": "tmdb",
+        "mediaType": "tv",
+        "endpoint": "/discover/tv",
+        "params": { "with_genres": "10765", "with_original_language": "en", "sort_by": "vote_average.desc", "vote_count.gte": "500" }
+      }
     }
   ]
 }

@@ -1,0 +1,152 @@
+# CLAUDE.md
+
+Guidance for Claude when working in this repository. Read it fully before answering anything.
+
+## How to work with this user (most important)
+
+- **The user hand-codes this project to learn.** Do NOT write or edit source files unless they explicitly ask
+  ("show me how to...", "give me the code for...", "I'm stuck"). Otherwise give guidance: structure, reasoning,
+  commands, trade-offs. When code is asked for, give exactly the step requested, not the following ones.
+- Give code as snippets in chat with a short "why it's written this way". Don't apply it to files yourself unless asked.
+- Explain decisions in terms of what it means for a TV app on this hardware. Keep answers scannable.
+- Don't assume a package exists on Vega: check that it's on Amazon's supported list before recommending it.
+- Use the user's own words for files and concepts (lane, swimlane, curation, fallback).
+
+## What this is
+
+**FlickDude** is a Starz/Prime-style catalog app for **Vega OS (Fire TV, "VegaTV") only**. It is not for iOS, Android or
+tvOS. Metadata is from TMDB, where-to-watch (later) from Watchmode / TMDB providers, and free playback from the
+Internet Archive. Free titles get a Play button; other titles link out.
+
+Repo (`~/work/flickdude`):
+
+```
+FlickDude/   the Vega app (React Native 0.83, TypeScript)
+worker/      Cloudflare Worker `flickdude-api` (TMDB proxy, later curation)
+```
+
+Deployed API: `https://flickdude-api.matthewthies73.workers.dev` (public, no secrets). It is set in `FlickDude/src/config.ts`.
+
+## Platform facts (verified on a real Fire TV)
+
+- RN **0.83.0**, React 19.2, TypeScript 5.8.3, Zod **4**, TanStack Query **v5**, Node >= 20.
+- Import Vega packages from `@amazon-devices/...` (e.g. `@amazon-devices/react-native-kepler`,
+  `@amazon-devices/react-navigation__stack`, `@amazon-devices/react-native-screens`). Never `@react-navigation/*`.
+- Layout units: `Dimensions.get('window')` is **960x540, scale 2** on Fire TV. All sizes are written in 1920x1080
+  "design px" and **must go through `px()`** from `src/theme/layout.ts`. Colors, `flex`, percentages and scale
+  transforms don't. Safe area: `SAFE_X` / `SAFE_Y`.
+- Playback will use `@amazon-devices/react-native-w3cmedia` (VideoPlayer needs `initialize()` before `src`/`play`; the app
+  draws its own controls). Not `react-native-video`.
+- The Vega splash does not render on the Vega Virtual Device; test it on hardware.
+- Device RAM is small (about 1 GB total, roughly 450 MB available in a crash report). Keep images small.
+- **Virtualization decision:** the user will use the **Vega Carousel** component to virtualize and manage memory for many lanes and
+  items. Do not propose pagination, "load more", FlashList or other list-windowing work. `ContentRow`'s FlatList is a placeholder.
+
+## State rules
+
+- **Server data** (home, title details, providers, archive metadata) lives in **TanStack Query**. Query keys are in
+  `src/lib/queryKeys.ts` and always include `mediaType` with the id (movie 1399 and tv 1399 are different titles).
+- **User data** (watchlist, settings, last position) will live in **Zustand** with `persist` on MMKV. Not built yet.
+- **Focus state and the player stay local** to components. Never put focus in Zustand or Query.
+- The Worker is the only thing that holds the TMDB token. **Never put an API key in the app bundle**, in a
+  committed file, or in a chat message.
+
+## Focus rules (Vega)
+
+- `TVFocusGuideView autoFocus` per row remembers position only when focus *enters* it by D-pad.
+- `hasTVPreferredFocus` works **only on first mount**. To restore focus after Back, Browse keeps the last-focused card's
+  ref and calls `.focus()` in `useFocusEffect` (one `requestAnimationFrame` later).
+- Details traps focus on all four sides because Browse stays mounted under it.
+- Cards always have a 4 px (design) border, transparent when unfocused, so focus never shifts layout.
+
+## Commands
+
+App (run in `FlickDude/`):
+
+| Task | Command |
+|---|---|
+| Type check | `npx tsc --noEmit` |
+| Lint | `npm run lint` |
+| Tests | `npm test` (jest; see the test gotcha below) |
+| Metro | `npm start` |
+| Build | Vega Studio "Debug build and run", or `npm run build:debug` |
+| Regenerate fallback home | `node --env-file=.env scripts/build-fallback.mjs` (needs `.env` with `TMDB_TOKEN=`) |
+
+Worker (run in `worker/`):
+
+| Task | Command |
+|---|---|
+| Dev server (port 8787) | `npm run dev` |
+| Types after changing `.dev.vars` or bindings | `npx wrangler types` |
+| Production secret | `npx wrangler secret put TMDB_TOKEN` |
+| Deploy | `npx wrangler deploy` |
+
+Local Worker secrets go in `worker/.dev.vars` (gitignored). The `.env` for the fallback script goes in `FlickDude/.env` (gitignored).
+
+## Map of the app (`FlickDude/src`)
+
+- `App.tsx`: QueryClientProvider > NavigationContainer > RootNavigator. `enableScreens()` and `enableFreeze(true)` at module level.
+- `navigation/`: `types.ts` (RootStackParamList: Browse, Details) and `RootNavigator.tsx` (JS stack, headers hidden).
+- `features/browse/`: `BrowseScreen`, `ContentRow`, `PosterCard`, `hooks/useHome.ts`.
+- `features/details/`: `DetailsScreen`, `hooks/useTitleDetails.ts` (retry rules: no retry on 4xx, one retry otherwise).
+- `api/`: `http.ts` (`getJson`, `ApiError` with kinds network/timeout/http/parse), `tmdb.ts` (`getTitleDetails`, calls the Worker),
+  `curation.ts` (`parseHome`, `getHome`, currently reads the bundled fallback).
+- `types/`: `curation.ts` (Zod: Playback, LaneItem, Lane, HomeResponse) and `tmdb.ts` (Zod: TitleDetails). Both mirror the Worker.
+- `data/homeFallback.json`: generated, do not hand-edit. `scripts/` generates it.
+- `bootstrap/`: `Bootstrap.tsx` (splash manager) and `prepareApp.ts` (placeholder 2 s wait). **Not wired into App.tsx yet.**
+- `theme/layout.ts`: `px()`, `SAFE_X`, `SAFE_Y`. `utils/imageUrl.ts`: `posterUrl`, `backdropUrl`.
+
+Worker (`worker/src`): `index.ts` (router, `GET /v1/title/(movie|tv)/<id>`) and `reshape.ts` (pure TMDB-to-contract mapping).
+The response contract is `TitleDetails` in `reshape.ts`. **Change it together with `FlickDude/src/types/tmdb.ts`.**
+
+## Data contracts
+
+- Home: `HomeResponse { schemaVersion: 1, version, publishedAt, lanes[] }`. `parseHome` is tolerant: it drops bad lanes
+  and items (and unknown lane types) with `onDrop`, and throws `HomeParseError` only for a bad envelope or schema version.
+- Lane types known to the app: `manual`, `rule`, `free`. Items carry `playback: { type: 'archive', id } | { type: 'providers' }`.
+- Image paths are TMDB paths starting with `/`. URLs are built only in `utils/imageUrl.ts`.
+
+## Gotchas that already cost time
+
+1. **Zod 4 and Metro:** needs `@babel/plugin-transform-export-namespace-from` pinned to **`^7`** (Babel 8 is npm's default
+   now and conflicts with `@babel/core` 7). It's in `babel.config.js`. Clear caches with `rm -rf build` if the old error returns.
+2. `index.js` must use the **named** import `import { App } from './src/App'`. A wrong import leaves the splash up, then an
+   ANR ("AppNotResponding" in the `.acr`) because the root never renders. The `.acr` will not contain the JS error.
+3. `src/components/PressableButton.tsx` exports `FocusableButton` (file name and export disagree). Rename one of them.
+4. `BrowseScreen.tsx` still has its local `RetryButton`; the planned cleanup is to use `FocusableButton`.
+5. **Jest only runs files under a `/test/` directory** (`testRegex` in `jest.config.json`), so `src/api/curation.test.ts`
+   is not picked up. Move it to `test/` or change the regex before relying on it.
+6. `worker/test/index.spec.ts` is the wizard's Hello World test and fails against the real router. Rewrite it when tests resume.
+7. The fallback script's auto-picked Archive ids ("archive AUTO (check it)") can be wrong: open `https://archive.org/details/<id>`.
+8. `amazon-devices/keplerscript-commonmodules` drags in an old `metro-react-native-babel-preset@0.76.9`. Keep
+   `@react-native/babel-preset` in `babel.config.js`.
+9. Harmless log noise: `NativeEventEmitter ... addListener`, `InteractionManager deprecated`, `topPress`, `RCTSafeAreaView`,
+   Watchman recrawl warnings, `cp: ... assets/*` while there are no bundled assets.
+10. Add `*.acr` (Vega crash reports) to `.gitignore` if you copy one into the repo.
+
+## Conventions
+
+- TypeScript strict. Prettier: single quotes, semicolons, trailing commas, width 100. ESLint extends `@react-native` + Kepler plugin.
+- `testID`s follow the test plan: `browse-screen`, `browse-loading`, `browse-error`, `browse-retry`, `lane-<slug>`,
+  `poster-<mediaType>-<tmdbId>`, `details-screen`, `details-play`, `details-back`, `details-meta`, `details-overview`.
+- Memoize rows and cards and pass stable callbacks (`useCallback`) so moving focus re-renders only two cards.
+- Prefer one small, typed function per concern; parse external data with Zod at the boundary and trust the types after that.
+
+## Status and roadmap
+
+Done: navigation (Browse > Details), fallback home, Zod contracts, `px()` scaling, Worker title route (deployed), title details on screen.
+
+Next, in order: regenerate the 15-lane fallback home and review the report; script step 4 (tidier report, `--only <lane-id>`, response cache in `.tmp/`), cast row, provider
+buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, wire Bootstrap and the splash, `/v1/home` on
+the Worker replacing the bundled fallback, then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
+
+Fallback home: `scripts/fallback-input.json` defines 15 lanes as **sources** (`manual`, `tmdb` = one list or discover request,
+`archive` = one collection search) with a `limit` (20 per TMDB lane, which is one request, so no paging; up to 40 for Archive lanes).
+`build-fallback.mjs` builds `src/data/homeFallback.json` from it. Titles must agree between TMDB and the Archive (see `isSameTitle`),
+and free lanes need an Archive `.mp4`. Review the report for "archive AUTO (check it)" rows.
+
+## Design docs (Claude Docs)
+
+- VegaTV App Architecture: https://claude.ai/artifact/WF9cVuwYPuz4HudRUdHh8F
+- VegaTV App Test Plan: https://claude.ai/artifact/YCprhBEdcRiaNCW92a7uSf
+- Swimlane Curation Service Plan: https://claude.ai/artifact/RCmJC32sxZUxw1f65wBsPd

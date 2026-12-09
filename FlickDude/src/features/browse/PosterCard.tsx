@@ -34,7 +34,7 @@ function PosterCardBase({ item, onPress, onFocusItem }: Props) {
   return (
     <Pressable accessibilityHint="button"
       ref={ref}
-      testID={`poster-${item.tmdbId}`}
+      testID={`poster-${item.mediaType}-${item.tmdbId}`}
       accessibilityRole="button"
       aria-label={isFree ? `${item.title}, free to watch` : item.title}
       onFocus={() => {
