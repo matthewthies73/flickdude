@@ -87,6 +87,7 @@ Local Worker secrets go in `worker/.dev.vars` (gitignored). The `.env` for the f
 
 - `App.tsx`: QueryClientProvider > NavigationContainer > RootNavigator. `enableScreens()` and `enableFreeze(true)` at module level.
 - `navigation/`: `types.ts` (RootStackParamList: Browse, Details) and `RootNavigator.tsx` (JS stack, headers hidden).
+- `components/`: `FocusableButton`, `BrandHeader` (top-left logo with the Worker-supplied one-line tagline to its right; Browse hides the whole header only once the list has scrolled past `HEADER_HIDE_OFFSET` with focus below lane 0, and shows it when focus enters lane 0 (which also scrolls the list to offset 0) or the list is back near the top (neither signal alone works: see `BrowseScreen`); the first lane's top margin is `HEADER_BOTTOM`). The tagline comes from `TAGLINES` in `worker/src/screens.ts` via the screen response; the bundled fallback has none, so offline shows the logo alone. Fonts by name live in `theme/fonts.ts`.
 - `features/browse/`: `BrowseScreen`, `ContentRow`, `PosterCard`, `homeQuery.ts` (the one home query definition and `HOME_OPTIONS`, shared by `hooks/useHome.ts` and `prepareApp`).
 - `features/details/`: `DetailsScreen`, `hooks/useTitleDetails.ts` (retry rules: no retry on 4xx, one retry otherwise).
 - `api/`: `http.ts` (`getJson`, `ApiError` with kinds network/timeout/http/parse), `tmdb.ts` (`getTitleDetails`, calls the Worker),

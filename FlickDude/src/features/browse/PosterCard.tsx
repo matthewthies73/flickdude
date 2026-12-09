@@ -11,8 +11,9 @@ export const POSTER_HEIGHT = px(300);
 
 type Props = {
   item: LaneItem;
-  onPress?: (item: LaneItem) => void;
-  onFocusItem?: (ref: RefObject<View | null>) => void;
+  // "| undefined" because ContentRow passes its own optional props straight through.
+  onPress?: ((item: LaneItem) => void) | undefined;
+  onFocusItem?: ((ref: RefObject<View | null>) => void) | undefined;
 };
 
 function PosterCardBase({ item, onPress, onFocusItem }: Props) {

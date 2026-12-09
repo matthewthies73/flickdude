@@ -13,8 +13,10 @@ const FOCUS_ROOM = px(16);
 
 type Props = {
   lane: Lane;
+  /** Position of this lane in the list. Passed back with every focus event. */
+  index: number;
   onPressItem?: (item: LaneItem) => void;
-  onFocusItem?: (ref: RefObject<View | null>) => void;
+  onFocusItem?: (ref: RefObject<View | null>, laneIndex: number) => void;
 };
 
 // TMDB movie and TV ids can collide (movie 1399 is not tv 1399),
@@ -23,10 +25,16 @@ const keyExtractor = (item: LaneItem) => `${item.mediaType}-${item.tmdbId}`;
 
 const Separator = () => <View style={{ width: GAP }} />;
 
-function ContentRowBase({ lane, onPressItem, onFocusItem }: Props) {
+function ContentRowBase({ lane, index, onPressItem, onFocusItem }: Props) {
+  // Cards only know their own ref; add which lane they're in before reporting up.
+  const handleFocusItem = useCallback(
+    (ref: RefObject<View | null>) => onFocusItem?.(ref, index),
+    [onFocusItem, index],
+  );
+
   const renderItem = useCallback<ListRenderItem<LaneItem>>(
-    ({ item }) => <PosterCard item={item} onPress={onPressItem} onFocusItem={onFocusItem} />,
-    [onPressItem, onFocusItem],
+    ({ item }) => <PosterCard item={item} onPress={onPressItem} onFocusItem={handleFocusItem} />,
+    [onPressItem, handleFocusItem],
   );
 
   return (

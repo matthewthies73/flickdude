@@ -1,9 +1,11 @@
 // src/features/browse/BrowseScreen.tsx
-import React, { RefObject, useCallback, useRef } from 'react';
+import React, { RefObject, useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   ListRenderItem,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
   StyleSheet,
   Text,
   View,
@@ -12,21 +14,61 @@ import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
 import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
 import { ContentRow } from './ContentRow';
+import { BrandHeader, HEADER_BOTTOM } from '../../components/BrandHeader';
 import { FocusableButton } from '../../components/FocusableButton';
 import type { BrowseScreenProps } from '../../navigation/types';
 import { useFocusEffect } from '@amazon-devices/react-navigation__core';
-import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
+import { px } from '../../theme/layout';
 
 const laneKey = (lane: Lane) => lane.id;
+
+// The header may hide once the list has scrolled at least this far.
+const HEADER_HIDE_OFFSET = px(40);
+
+// Space between the bottom of the logo and the first lane's title, so the logo
+// doesn't sit right on top of it.
+const HEADER_GAP = px(28);
+
+// Top margin for the first lane: clears the logo and tagline in the top-left corner.
+const ListHeader = () => <View style={styles.listHeader} />;
 
 export function BrowseScreen({ navigation }: BrowseScreenProps) {
   const { data, isPending, isError, error, refetch } = useHome();
   // A ref, not state: remembering focus must not re-render the screen.
   const lastFocusedRef = useRef<RefObject<View | null> | null>(null);
-  const handleFocusItem = useCallback((ref: RefObject<View | null>) => {
-    lastFocusedRef.current = ref;
+  const listRef = useRef<FlatList<Lane>>(null);
+
+  // The header (logo + tagline) is visible at the top of the list and hidden
+  // once you've scrolled down. Two signals decide it, because neither alone works:
+  //  - hide: only when the list has really scrolled AND focus is below the first
+  //    lane. (Hiding on focus alone leaves a blank gap when the list hasn't moved.)
+  //  - show: whenever focus enters the first lane, or the list is back near the top.
+  //    (Scroll events alone miss the last "back at 0" event, leaving it hidden.)
+  const [showHeader, setShowHeader] = useState(true);
+  const focusedLaneRef = useRef(0);
+
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (event.nativeEvent.contentOffset.y < HEADER_HIDE_OFFSET) {
+      setShowHeader(true);
+    } else if (focusedLaneRef.current !== 0) {
+      setShowHeader(false);
+    }
   }, []);
 
+  const handleFocusItem = useCallback((ref: RefObject<View | null>, laneIndex: number) => {
+    lastFocusedRef.current = ref;
+
+    if (laneIndex === focusedLaneRef.current) return; // moving within the same lane
+    focusedLaneRef.current = laneIndex;
+
+    // Entering the first lane: show the header and scroll all the way back to the
+    // top (focus alone only scrolls far enough to show the row, which would leave
+    // the header space above it scrolled off).
+    if (laneIndex === 0) {
+      setShowHeader(true);
+      requestAnimationFrame(() => listRef.current?.scrollToOffset({ offset: 0, animated: true }));
+    }
+  }, []);
 
   // Runs every time Browse becomes the active screen (including after Back).
   useFocusEffect(
@@ -53,7 +95,9 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
   }, []);
 
   const renderLane = useCallback<ListRenderItem<Lane>>(
-    ({ item }) => <ContentRow lane={item} onPressItem={handlePressItem} onFocusItem={handleFocusItem} />,
+    ({ item, index }) => (
+      <ContentRow lane={item} index={index} onPressItem={handlePressItem} onFocusItem={handleFocusItem} />
+    ),
     [handlePressItem, handleFocusItem],
   );
 
@@ -90,18 +134,23 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
 
   return (
     <View style={styles.screen} testID="browse-screen">
-      <Text style={styles.brand}>FlickDude</Text>
-
       {/* autoFocus: the first card gets focus when the screen opens. */}
       <TVFocusGuideView autoFocus style={styles.fill}>
         <FlatList
+          ref={listRef}
           data={data.lanes}
           keyExtractor={laneKey}
           renderItem={renderLane}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          ListHeaderComponent={ListHeader}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
         />
       </TVFocusGuideView>
+
+      {/* Declared last so it floats above the lanes. */}
+      <BrandHeader visible={showHeader} tagline={data.tagline} />
     </View>
   );
 }
@@ -118,13 +167,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brand: {
-    color: '#ffffff',
-    fontSize: px(40),
-    fontWeight: '800',
-    marginLeft: SAFE_X,
-    marginTop: SAFE_Y, // TV safe area at the top (about 5% of 1080)
-    marginBottom: px(16),
+  listHeader: {
+    height: HEADER_BOTTOM + HEADER_GAP,
   },
   listContent: {
     paddingBottom: px(54),

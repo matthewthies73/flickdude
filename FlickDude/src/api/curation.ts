@@ -17,6 +17,8 @@ import {
   LaneItemSchema,
   LaneSchema,
   ScreenName,
+  Tagline,
+  TaglineSchema,
 } from '../types/curation';
 
 export const SUPPORTED_SCHEMA_VERSION = 1;
@@ -64,6 +66,8 @@ const EnvelopeSchema = z.object({
   version: z.string().min(1),
   publishedAt: z.iso.datetime(),
   lanes: z.array(z.unknown()),
+  // Checked on its own below: a bad tagline must not sink the whole response.
+  tagline: z.unknown().optional(),
 });
 
 // A lane, with its items left unchecked (and allowed to be empty for now;
@@ -95,7 +99,7 @@ export function parseHome(
     );
   }
 
-  const { schemaVersion, version, publishedAt, lanes: rawLanes } = envelope.data;
+  const { schemaVersion, version, publishedAt, lanes: rawLanes, tagline: rawTagline } = envelope.data;
 
   if (schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
     throw new HomeParseError(
@@ -155,7 +159,24 @@ export function parseHome(
     lanes.push({ ...laneFields, items });
   });
 
-  return { schemaVersion: SUPPORTED_SCHEMA_VERSION, version, publishedAt, lanes };
+  // 4. The tagline is optional decoration: use it if valid, otherwise leave it out.
+  let tagline: Tagline | undefined;
+  if (rawTagline !== undefined) {
+    const parsed = TaglineSchema.safeParse(rawTagline);
+    if (parsed.success) {
+      tagline = parsed.data;
+    } else if (__DEV__) {
+      console.warn('[parseHome] ignored tagline:', describe(parsed.error));
+    }
+  }
+
+  return {
+    schemaVersion: SUPPORTED_SCHEMA_VERSION,
+    version,
+    publishedAt,
+    lanes,
+    ...(tagline ? { tagline } : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------

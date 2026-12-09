@@ -9,6 +9,7 @@
 // without deleting its line.
 
 import { LANE_BY_ID, type LaneDefinition } from './lanes';
+import type { Tagline } from './types';
 
 export type Placement = {
   /** A lane id from lanes.ts. */
@@ -54,6 +55,12 @@ export const SCREENS = {
 } satisfies Record<string, Placement[]>;
 
 export type ScreenId = keyof typeof SCREENS;
+
+// The line shown beside the logo at the top of a screen. Edit it here and
+// redeploy; screens without an entry show no tagline.
+export const TAGLINES: Partial<Record<ScreenId, Tagline>> = {
+  home: { quote: 'The best free content money can buy', attribution: 'Larry' },
+};
 
 export const isScreenId = (name: string): name is ScreenId => Object.hasOwn(SCREENS, name);
 

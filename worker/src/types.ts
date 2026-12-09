@@ -26,9 +26,17 @@ export type Lane = {
   items: LaneItem[];
 };
 
+// A short line shown beside the logo: a quote and, optionally, who said it.
+export type Tagline = {
+  quote: string;
+  attribution?: string;
+};
+
 export type ScreenResponse = {
   schemaVersion: 1;
   version: string;
   publishedAt: string;
   lanes: Lane[];
+  /** Only when the screen has one. */
+  tagline?: Tagline;
 };

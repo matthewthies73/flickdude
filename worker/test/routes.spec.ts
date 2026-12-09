@@ -15,6 +15,7 @@ it('routes', async () => {
   expect(home.headers.get('Cache-Control')).toBe('public, max-age=600');
   const body: any = await home.json();
   expect(body.schemaVersion).toBe(1);
+  expect(body.tagline).toEqual({ quote: 'The best free content money can buy', attribution: 'Larry' });
   expect(body.lanes.map((l: any) => l.id)).toEqual(['free-classics', 'free-scifi-horror', 'free-feature-films']);
   expect(body.lanes.every((l: any) => l.items.length === 2)).toBe(true);
 
@@ -22,6 +23,7 @@ it('routes', async () => {
   expect(same.lanes.length).toBe(3); // alias gives the same screen
   const clamped: any = await (await get('/v1/screens/series?lanes=999')).json();
   expect(clamped.lanes.length).toBe(3);
+  expect(clamped.tagline).toBeUndefined(); // only home has one
   expect((await get('/v1/title/movie/abc')).status).toBe(404); // existing routes untouched
 });
 

@@ -68,6 +68,12 @@ export const LaneSchema = z.object({
 // HomeResponse: the whole home layout
 // ---------------------------------------------------------------------------
 
+// A short line shown beside the logo: a quote and, optionally, who said it.
+export const TaglineSchema = z.object({
+  quote: z.string().min(1),
+  attribution: z.string().min(1).optional(),
+});
+
 export const HomeResponseSchema = z.object({
   // Bump only for breaking changes. The app refuses versions it doesn't know
   // and falls back to its cached or bundled home.
@@ -77,6 +83,8 @@ export const HomeResponseSchema = z.object({
   // ISO 8601 date-time. On Zod 3 use: z.string().datetime()
   publishedAt: z.iso.datetime(),
   lanes: z.array(LaneSchema),
+  // Not every screen has one, and older responses don't send it.
+  tagline: TaglineSchema.optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -96,5 +104,6 @@ export type MediaType = z.infer<typeof MediaTypeSchema>;
 export type LaneItem = z.infer<typeof LaneItemSchema>;
 export type Lane = z.infer<typeof LaneSchema>;
 export type KnownLaneType = (typeof KNOWN_LANE_TYPES)[number];
+export type Tagline = z.infer<typeof TaglineSchema>;
 export type HomeResponse = z.infer<typeof HomeResponseSchema>;
 export type ScreenName = (typeof SCREEN_NAMES)[number];

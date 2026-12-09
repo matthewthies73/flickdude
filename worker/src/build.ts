@@ -5,7 +5,7 @@
 import curatedJson from './data/curated.json';
 import type { LaneDefinition, TmdbSource } from './lanes';
 import { yearOf } from './reshape';
-import { lanesForScreen, type ScreenId } from './screens';
+import { lanesForScreen, TAGLINES, type ScreenId } from './screens';
 import type { Lane, LaneItem, ScreenResponse } from './types';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
@@ -121,11 +121,13 @@ export async function buildScreen(screen: ScreenId, options: BuildOptions, env: 
   });
 
   const now = new Date();
+  const tagline = TAGLINES[screen];
   return {
     schemaVersion: 1,
     // Changes hourly, which is how long TMDB answers are cached.
     version: `${screen}-${now.toISOString().slice(0, 13)}`,
     publishedAt: now.toISOString(),
     lanes,
+    ...(tagline ? { tagline } : {}),
   };
 }
