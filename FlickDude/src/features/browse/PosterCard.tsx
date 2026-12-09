@@ -1,21 +1,24 @@
 // src/features/browse/PosterCard.tsx
-import React, { memo, useState } from 'react';
+import React, { memo, RefObject, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LaneItem } from '../../types/curation';
 import { posterUrl } from '../../utils/imageUrl';
+import { px } from '../../theme/layout';
 
 // Exported so ContentRow can use them for spacing and FlashList sizing.
-export const POSTER_WIDTH = 200;
-export const POSTER_HEIGHT = 300;
+export const POSTER_WIDTH = px(200);
+export const POSTER_HEIGHT = px(300);
 
 type Props = {
   item: LaneItem;
   onPress?: (item: LaneItem) => void;
+  onFocusItem?: (ref: RefObject<View | null>) => void;
 };
 
-function PosterCardBase({ item, onPress }: Props) {
+function PosterCardBase({ item, onPress, onFocusItem }: Props) {
   // Focus is local UI state. It never goes in Zustand or TanStack Query.
   const [focused, setFocused] = useState(false);
+  const ref = useRef<View>(null);
 
   const uri = posterUrl(item.posterPath);
   const isFree = item.playback.type === 'archive';
@@ -29,11 +32,15 @@ function PosterCardBase({ item, onPress }: Props) {
   };
 
   return (
-    <Pressable
+    <Pressable accessibilityHint="button"
+      ref={ref}
       testID={`poster-${item.tmdbId}`}
       accessibilityRole="button"
       aria-label={isFree ? `${item.title}, free to watch` : item.title}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setFocused(true);
+        onFocusItem?.(ref);
+      }}
       onBlur={() => setFocused(false)}
       onPress={handlePress}
       style={[styles.card, focused && styles.cardFocused]}
@@ -65,8 +72,8 @@ const styles = StyleSheet.create({
   card: {
     width: POSTER_WIDTH,
     height: POSTER_HEIGHT,
-    borderRadius: 8,
-    borderWidth: 4,
+    borderRadius: px(8),
+    borderWidth: px(4),
     borderColor: 'transparent', // always 4 px, so focus doesn't shift the layout
     overflow: 'hidden',
     backgroundColor: '#1a1a1a',
@@ -83,25 +90,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#333333',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 12,
+    padding: px(12),
   },
   placeholderText: {
     color: '#ffffff',
-    fontSize: 22,
+    fontSize: px(22),
     textAlign: 'center',
   },
   badge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
+    top: px(8),
+    left: px(8),
     backgroundColor: '#e50914',
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    borderRadius: px(4),
+    paddingHorizontal: px(8),
+    paddingVertical: px(2),
   },
   badgeText: {
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: px(16),
     fontWeight: '700',
   },
 });

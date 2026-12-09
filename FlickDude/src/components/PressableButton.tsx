@@ -1,0 +1,72 @@
+// src/components/FocusableButton.tsx
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { px } from '../theme/layout';
+
+type Props = {
+    label: string;
+    onPress: () => void;
+    testID?: string;
+    variant?: 'primary' | 'secondary';
+    hasTVPreferredFocus?: boolean; // only works on first mount (Vega)
+};
+
+export function FocusableButton({
+    label,
+    onPress,
+    testID,
+    variant = 'secondary',
+    hasTVPreferredFocus = false,
+}: Props) {
+    const [focused, setFocused] = useState(false);
+    const primary = variant === 'primary';
+
+    return (
+        <Pressable
+            testID={testID}
+            accessibilityHint="TODO"
+            role="button"
+            aria-label={label}
+            hasTVPreferredFocus={hasTVPreferredFocus}
+            onPress={onPress}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            style={[
+                styles.button,
+                primary && styles.primary,
+                focused && styles.focused,
+            ]}
+        >
+            <Text style={[styles.label, focused && styles.labelFocused]}>{label}</Text>
+        </Pressable>
+    );
+}
+
+const styles = StyleSheet.create({
+    button: {
+        minWidth: px(200),
+        paddingHorizontal: px(32),
+        paddingVertical: px(14),
+        borderRadius: px(8),
+        borderWidth: px(3),
+        borderColor: '#ffffff',
+        alignItems: 'center',
+    },
+    primary: {
+        backgroundColor: '#e50914',
+        borderColor: '#e50914',
+    },
+    focused: {
+        backgroundColor: '#ffffff',
+        borderColor: '#ffffff',
+        transform: [{ scale: 1.05 }],
+    },
+    label: {
+        color: '#ffffff',
+        fontSize: px(26),
+        fontWeight: '600',
+    },
+    labelFocused: {
+        color: '#0b0b0f',
+    },
+});

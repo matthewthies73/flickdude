@@ -1,18 +1,20 @@
 // src/features/browse/ContentRow.tsx
-import React, { memo, useCallback } from 'react';
+import React, { memo, RefObject, useCallback } from 'react';
 import { FlatList, ListRenderItem, StyleSheet, Text, View } from 'react-native';
 import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
 import type { Lane, LaneItem } from '../../types/curation';
 import { PosterCard } from './PosterCard';
+import { px, SAFE_X } from '../../theme/layout';
 
 // Room for the TV safe area (about 5% of 1920) and the 1.08 focus scale.
-export const SIDE_PADDING = 96;
-const GAP = 24;
-const FOCUS_ROOM = 16;
+
+const GAP = px(24);
+const FOCUS_ROOM = px(16);
 
 type Props = {
   lane: Lane;
   onPressItem?: (item: LaneItem) => void;
+  onFocusItem?: (ref: RefObject<View | null>) => void;
 };
 
 // TMDB movie and TV ids can collide (movie 1399 is not tv 1399),
@@ -21,10 +23,10 @@ const keyExtractor = (item: LaneItem) => `${item.mediaType}-${item.tmdbId}`;
 
 const Separator = () => <View style={{ width: GAP }} />;
 
-function ContentRowBase({ lane, onPressItem }: Props) {
+function ContentRowBase({ lane, onPressItem, onFocusItem }: Props) {
   const renderItem = useCallback<ListRenderItem<LaneItem>>(
-    ({ item }) => <PosterCard item={item} onPress={onPressItem} />,
-    [onPressItem],
+    ({ item }) => <PosterCard item={item} onPress={onPressItem} onFocusItem={onFocusItem} />,
+    [onPressItem, onFocusItem],
   );
 
   return (
@@ -58,17 +60,17 @@ export const ContentRow = memo(ContentRowBase);
 
 const styles = StyleSheet.create({
   row: {
-    marginBottom: 32,
+    marginBottom: px(32),
   },
   title: {
     color: '#ffffff',
-    fontSize: 32,
+    fontSize: px(32),
     fontWeight: '700',
-    marginLeft: SIDE_PADDING,
-    marginBottom: 4,
+    marginLeft: SAFE_X,
+    marginBottom: px(4),
   },
   listContent: {
-    paddingHorizontal: SIDE_PADDING,
+    paddingHorizontal: SAFE_X,
     paddingVertical: FOCUS_ROOM, // keeps the scaled card from being clipped
   },
 });

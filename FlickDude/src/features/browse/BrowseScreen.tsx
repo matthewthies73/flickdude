@@ -1,5 +1,5 @@
 // src/features/browse/BrowseScreen.tsx
-import React, { useCallback, useState } from 'react';
+import React, { RefObject, useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -12,22 +12,49 @@ import {
 import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
 import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
-import { ContentRow, SIDE_PADDING } from './ContentRow';
+import { ContentRow } from './ContentRow';
+import type { BrowseScreenProps } from '../../navigation/types';
+import { useFocusEffect } from '@amazon-devices/react-navigation__core';
+import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 
 const laneKey = (lane: Lane) => lane.id;
 
-export function BrowseScreen() {
+export function BrowseScreen({ navigation }: BrowseScreenProps) {
   const { data, isPending, isError, error, refetch } = useHome();
+  // A ref, not state: remembering focus must not re-render the screen.
+  const lastFocusedRef = useRef<RefObject<View | null> | null>(null);
+  const handleFocusItem = useCallback((ref: RefObject<View | null>) => {
+    lastFocusedRef.current = ref;
+  }, []);
+
+
+  // Runs every time Browse becomes the active screen (including after Back).
+  useFocusEffect(
+    useCallback(() => {
+      // Wait one frame so the screen is back on top before moving focus.
+      const id = requestAnimationFrame(() => {
+        lastFocusedRef.current?.current?.focus();
+      });
+      return () => cancelAnimationFrame(id);
+    }, []),
+  );
+
 
   // Stable across renders, so the memoized rows and cards don't re-render.
   // Later this becomes navigation.navigate('Details', { ... }).
   const handlePressItem = useCallback((item: LaneItem) => {
     console.log('Open details:', item.mediaType, item.tmdbId, item.title);
+    navigation.navigate('Details', {
+      tmdbId: item.tmdbId,
+      mediaType: item.mediaType,
+      title: item.title,
+      playback: item.playback,
+    });
   }, []);
 
   const renderLane = useCallback<ListRenderItem<Lane>>(
-    ({ item }) => <ContentRow lane={item} onPressItem={handlePressItem} />,
-    [handlePressItem],
+    ({ item }) => <ContentRow lane={item} onPressItem={handlePressItem} onFocusItem={handleFocusItem} />,
+    [handlePressItem, handleFocusItem],
   );
 
   if (isPending) {
@@ -81,7 +108,9 @@ function RetryButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
       testID="browse-retry"
-      accessibilityRole="button"
+      accessibilityHint="TODO"
+      role="button"
+      aria-label={"TODO"}
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -120,30 +149,30 @@ const styles = StyleSheet.create({
   },
   brand: {
     color: '#ffffff',
-    fontSize: 40,
+    fontSize: px(40),
     fontWeight: '800',
-    marginLeft: SIDE_PADDING,
-    marginTop: 54, // TV safe area at the top (about 5% of 1080)
-    marginBottom: 16,
+    marginLeft: SAFE_X,
+    marginTop: SAFE_Y, // TV safe area at the top (about 5% of 1080)
+    marginBottom: px(16),
   },
   listContent: {
-    paddingBottom: 54,
+    paddingBottom: px(54),
   },
   message: {
     color: '#ffffff',
-    fontSize: 32,
-    marginBottom: 12,
+    fontSize: px(32),
+    marginBottom: px(12),
   },
   detail: {
     color: '#999999',
-    fontSize: 20,
-    marginBottom: 24,
+    fontSize: px(20),
+    marginBottom: px(24),
   },
   button: {
-    paddingHorizontal: 32,
-    paddingVertical: 14,
-    borderRadius: 8,
-    borderWidth: 3,
+    paddingHorizontal: px(32),
+    paddingVertical: px(14),
+    borderRadius: px(8),
+    borderWidth: px(3),
     borderColor: '#ffffff',
   },
   buttonFocused: {
@@ -151,7 +180,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: '#ffffff',
-    fontSize: 24,
+    fontSize: px(24),
     fontWeight: '600',
   },
   buttonTextFocused: {
