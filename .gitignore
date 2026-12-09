@@ -43,3 +43,6 @@ coverage/
 
 # --- Logs ---
 *.log
+
+# --- Vega crash reports ---
+*.acr

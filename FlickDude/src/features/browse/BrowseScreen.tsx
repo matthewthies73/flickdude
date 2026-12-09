@@ -1,10 +1,9 @@
 // src/features/browse/BrowseScreen.tsx
-import React, { RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import React, { RefObject, useCallback, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   ListRenderItem,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -13,6 +12,7 @@ import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
 import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
 import { ContentRow } from './ContentRow';
+import { FocusableButton } from '../../components/FocusableButton';
 import type { BrowseScreenProps } from '../../navigation/types';
 import { useFocusEffect } from '@amazon-devices/react-navigation__core';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
@@ -70,7 +70,12 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
       <View style={[styles.screen, styles.center]} testID="browse-error">
         <Text style={styles.message}>Couldn't load the home screen.</Text>
         {__DEV__ && <Text style={styles.detail}>{error.message}</Text>}
-        <RetryButton onPress={() => refetch()} />
+        <FocusableButton
+          testID="browse-retry"
+          label="Try again"
+          hasTVPreferredFocus
+          onPress={() => refetch()}
+        />
       </View>
     );
   }
@@ -98,26 +103,6 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
         />
       </TVFocusGuideView>
     </View>
-  );
-}
-
-// Small local button. It's the only focusable thing on the error screen,
-// so it gets focus on its own.
-function RetryButton({ onPress }: { onPress: () => void }) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      testID="browse-retry"
-      accessibilityHint="TODO"
-      role="button"
-      aria-label={"TODO"}
-      onPress={onPress}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      style={[styles.button, focused && styles.buttonFocused]}
-    >
-      <Text style={[styles.buttonText, focused && styles.buttonTextFocused]}>Try again</Text>
-    </Pressable>
   );
 }
 
@@ -153,23 +138,5 @@ const styles = StyleSheet.create({
     color: '#999999',
     fontSize: px(20),
     marginBottom: px(24),
-  },
-  button: {
-    paddingHorizontal: px(32),
-    paddingVertical: px(14),
-    borderRadius: px(8),
-    borderWidth: px(3),
-    borderColor: '#ffffff',
-  },
-  buttonFocused: {
-    backgroundColor: '#ffffff',
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: px(24),
-    fontWeight: '600',
-  },
-  buttonTextFocused: {
-    color: '#0b0b0f',
   },
 });

@@ -113,6 +113,9 @@ echo 'TMDB_TOKEN=your_read_access_token' > .env      # gitignored
 node --env-file=.env scripts/build-fallback.mjs
 ```
 
+Useful flags: `--only free-classics,scifi` rebuilds just those lanes (the rest are kept from the existing file) and
+`--fresh` ignores the 24-hour response cache in `.tmp/cache`.
+
 The script looks every title up on TMDB and, for free lanes, checks that the Internet Archive item has an `.mp4`.
 Rows marked **archive AUTO (check it)** were picked automatically: open `https://archive.org/details/<id>` to confirm.
 

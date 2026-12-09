@@ -5,15 +5,25 @@
 // from scripts/fallback-input.json.
 //
 // Usage (Node 20+, from FlickDude/):
-//   node --env-file=.env scripts/build-fallback.mjs [input.json] [output.json]
+//   node --env-file=.env scripts/build-fallback.mjs [input.json] [output.json] [flags]
 // .env must contain TMDB_TOKEN=<your TMDB API Read Access Token> (it is gitignored).
+//
+// Flags:
+//   --only a,b   rebuild just these lane ids; every other lane is kept as it is
+//                in the existing output file
+//   --fresh      ignore the response cache (it is still refreshed)
+//
+// Responses from TMDB and archive.org are cached in .tmp/cache for 24 hours, so
+// tweaking one lane and re-running doesn't hit either API again (.tmp is gitignored).
 //
 // Each lane in the input has an id, title, type (manual | rule | free), a limit
 // and a source:
 //   manual   typed titles: { title, year, mediaType, [tmdbId], [archiveId], [noPoster] }
 //   tmdb     one TMDB list or discover request: { mediaType, endpoint, [params] }
 //   archive  an Internet Archive collection: { mediaType, collection, [candidates] }
-//            popular items are matched to TMDB by title and year
+//            popular items are matched to TMDB by title and year; titles already
+//            in an earlier free lane are skipped
+// Any lane can also have "exclude": [tmdbId, ...] to keep specific titles out.
 //
 // Every title is matched on TMDB. "free" lanes also need an .mp4 on archive.org:
 // a hand-picked free title without one falls back to playback: { type: "providers" },
@@ -21,14 +31,29 @@
 // "archive AUTO (check it)" in the report: open archive.org/details/<id> to confirm.
 // Exit code is 1 if anything could not be built (see the report).
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { dirname } from 'node:path';
 
-const INPUT = process.argv[2] ?? 'scripts/fallback-input.json';
-const OUTPUT = process.argv[3] ?? 'src/data/homeFallback.json';
+let only = null;
+let fresh = false;
+const positional = [];
+const args = process.argv.slice(2);
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--only') only = (args[++i] ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  else if (args[i] === '--fresh') fresh = true;
+  else positional.push(args[i]);
+}
+
+const INPUT = positional[0] ?? 'scripts/fallback-input.json';
+const OUTPUT = positional[1] ?? 'src/data/homeFallback.json';
 const TOKEN = process.env.TMDB_TOKEN;
 const TMDB = 'https://api.themoviedb.org/3';
-const DELAY_MS = 250; // be polite to both APIs
+const DELAY_MS = 250; // pause before every real network request (cache hits skip it)
+const CACHE_DIR = '.tmp/cache';
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+let cacheHits = 0;
+let networkCalls = 0;
 
 if (!TOKEN) {
   console.error('Set TMDB_TOKEN to your TMDB API Read Access Token.');
@@ -37,10 +62,30 @@ if (!TOKEN) {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// GET + parse JSON, with a small disk cache keyed by URL (the token isn't part of it).
+// Failed requests are never cached.
 async function getJson(url, headers = {}) {
+  const file = `${CACHE_DIR}/${createHash('sha1').update(url).digest('hex')}.json`;
+  if (!fresh) {
+    try {
+      const info = await stat(file);
+      if (Date.now() - info.mtimeMs < CACHE_TTL_MS) {
+        const cached = JSON.parse(await readFile(file, 'utf8'));
+        cacheHits++;
+        return cached;
+      }
+    } catch {
+      // no usable cache entry: fetch below
+    }
+  }
+
+  networkCalls++;
   const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return res.json();
+  const data = await res.json();
+  await mkdir(CACHE_DIR, { recursive: true });
+  await writeFile(file, JSON.stringify(data));
+  return data;
 }
 
 // ---------------------------------------------------------------------------
@@ -160,7 +205,6 @@ async function resolveArchive(item) {
   const docs = await searchArchive(item.title, item.year);
   for (const doc of docs) {
     if (!isSameTitle(archiveTitle(doc), item.title)) continue; // wrong movie: skip it
-    await sleep(DELAY_MS);
     if (await archiveHasMp4(doc.identifier)) {
       return { id: doc.identifier, note: `archive AUTO: ${doc.identifier} (check it)` };
     }
@@ -187,7 +231,6 @@ const sources = {
   async manual(lane) {
     const entries = [];
     for (const item of lane.source.items) {
-      await sleep(DELAY_MS);
       let result = null;
       let problem = 'NOT FOUND on TMDB (skipped)';
       try {
@@ -210,7 +253,6 @@ const sources = {
   async tmdb(lane) {
     const { endpoint, mediaType, params = {} } = lane.source;
 
-    await sleep(DELAY_MS);
     const query = new URLSearchParams({
       language: 'en-US',
       include_adult: 'false',
@@ -243,14 +285,13 @@ const sources = {
     const entries = [];
     let checked = 0;
     for (const doc of docs) {
-      // The .mp4 check (shared loop) drops some, so match 2x what we need, then stop.
-      if (entries.length >= limit * 2) break;
+      // The .mp4 check (shared loop) drops some, so match 3x what we need, then stop.
+      if (entries.length >= limit * 3) break;
       checked++;
 
       const year = archiveYear(doc);
       if (!year) continue; // without a year the TMDB match is a guess: skip
 
-      await sleep(DELAY_MS);
       let result = null;
       try {
         result = await findOnTmdb({ mediaType, title: cleanTitle(archiveTitle(doc)), year });
@@ -281,9 +322,42 @@ const sources = {
 // ---------------------------------------------------------------------------
 
 const input = JSON.parse(await readFile(INPUT, 'utf8'));
-const lanes = [];
 
-for (const lane of input.lanes) {
+if (only) {
+  const known = new Set(input.lanes.map(l => l.id));
+  const unknown = only.filter(id => !known.has(id));
+  if (only.length === 0 || unknown.length > 0) {
+    console.error(`--only: unknown lane id(s): ${unknown.join(', ') || '(none given)'}`);
+    console.error(`Lane ids: ${[...known].join(', ')}`);
+    process.exit(1);
+  }
+}
+
+const built = new Map(); // lane id -> built lane
+
+// --only keeps every other lane from the existing output (see the end of this section).
+let previous = [];
+if (only) {
+  try {
+    previous = JSON.parse(await readFile(OUTPUT, 'utf8')).lanes ?? [];
+  } catch {
+    console.warn(`--only: no readable ${OUTPUT}, so only the selected lanes are written.`);
+  }
+}
+
+// tmdbIds already used by earlier free lanes, so an Archive lane doesn't repeat them.
+const takenBefore = lane => {
+  const ids = new Set();
+  for (const other of input.lanes.slice(0, input.lanes.indexOf(lane))) {
+    if (other.type !== 'free') continue;
+    const done = built.get(other.id) ?? previous.find(l => l.id === other.id);
+    for (const it of done?.items ?? []) ids.add(it.tmdbId);
+  }
+  return ids;
+};
+const todo = only ? input.lanes.filter(l => only.includes(l.id)) : input.lanes;
+
+for (const lane of todo) {
   const kind = lane.source?.kind;
   const handler = sources[kind];
   if (!handler) {
@@ -306,12 +380,16 @@ for (const lane of input.lanes) {
   // Archive-driven free lanes only keep items we can actually play.
   const requirePlayable = lane.type === 'free' && kind === 'archive';
   const seen = new Set();
+  const exclude = new Set(lane.exclude ?? []);
+  const taken = kind === 'archive' ? takenBefore(lane) : new Set();
   const items = [];
 
   for (const { result, item } of entries) {
     if (items.length >= limit) break;
     if (seen.has(result.id)) continue; // no repeats inside a lane
     seen.add(result.id);
+    if (exclude.has(result.id)) continue; // lane.exclude: tmdbIds to keep out
+    if (taken.has(result.id)) continue; // already in an earlier free lane
 
     const laneItem = toLaneItem(result, item);
     let note = '';
@@ -340,8 +418,14 @@ for (const lane of input.lanes) {
   }
 
   if (items.length > 0) {
-    lanes.push({ id: lane.id, slug: lane.slug ?? lane.id, title: lane.title, type: lane.type, items });
+    built.set(lane.id, { id: lane.id, slug: lane.slug ?? lane.id, title: lane.title, type: lane.type, items });
   }
+}
+
+const lanes = [];
+for (const { id } of input.lanes) {
+  const lane = built.get(id) ?? (only && !only.includes(id) ? previous.find(l => l.id === id) : undefined);
+  if (lane) lanes.push(lane);
 }
 
 const now = new Date();
@@ -355,16 +439,33 @@ const home = {
 await mkdir(dirname(OUTPUT), { recursive: true });
 await writeFile(OUTPUT, JSON.stringify(home, null, 2) + '\n');
 
-console.log('\nlane               | title                               | year | tmdbId  | poster | note');
-console.log('-'.repeat(115));
-for (const [l, t, y, id, p, n] of report) {
-  console.log(`${l.padEnd(18)} | ${t.slice(0, 35).padEnd(35)} | ${y.padEnd(4)} | ${id.padEnd(7)} | ${p.padEnd(6)} | ${n}`);
+const ATTENTION = /AUTO|dropped|NOT FOUND|error|failed|unknown|no archive|has no|checked/i;
+const row = ([, t, y, id, p, n]) =>
+  `  ${t.slice(0, 38).padEnd(38)} ${y.padEnd(4)} ${id.padEnd(7)} ${p.padEnd(3)} ${n}`;
+
+const laneIds = input.lanes.map(l => l.id).filter(id => !only || only.includes(id));
+for (const id of laneIds) {
+  const rows = report.filter(r => r[0] === id);
+  const count = built.get(id)?.items.length ?? 0;
+  console.log(`\n== ${id} (${count} items)`);
+  console.log(`  ${'title'.padEnd(38)} ${'year'.padEnd(4)} ${'tmdb'.padEnd(7)} pos note`);
+  for (const r of rows) console.log(row(r));
 }
 
-console.log('\nlane               | items');
-for (const l of lanes) console.log(`${l.id.padEnd(18)} | ${l.items.length}`);
+const attention = report.filter(r => ATTENTION.test(r[5]));
+if (attention.length > 0) {
+  console.log('\n== Check these');
+  for (const r of attention) console.log(`  [${r[0]}] ${r[1]}: ${r[5]}`);
+}
+
+console.log('\n== Summary');
+for (const l of lanes) {
+  const tag = only && !only.includes(l.id) ? ' (kept from existing file)' : '';
+  console.log(`  ${l.id.padEnd(20)} ${String(l.items.length).padStart(3)}${tag}`);
+}
 console.log(`\nWrote ${OUTPUT}: ${lanes.length} lanes, ${lanes.reduce((n, l) => n + l.items.length, 0)} items.`);
+console.log(`Requests: ${networkCalls} network, ${cacheHits} from cache.`);
 if (failures) {
-  console.log(`${failures} problem(s) above. Fix titles/years or add a tmdbId, then re-run.`);
+  console.log(`${failures} problem(s) above. Fix titles/years or add a tmdbId, then re-run (--only <lane-id> is fastest).`);
   process.exitCode = 1;
 }

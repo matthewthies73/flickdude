@@ -70,7 +70,7 @@ App (run in `FlickDude/`):
 | Tests | `npm test` (jest; see the test gotcha below) |
 | Metro | `npm start` |
 | Build | Vega Studio "Debug build and run", or `npm run build:debug` |
-| Regenerate fallback home | `node --env-file=.env scripts/build-fallback.mjs` (needs `.env` with `TMDB_TOKEN=`) |
+| Regenerate fallback home | `node --env-file=.env scripts/build-fallback.mjs` (needs `.env` with `TMDB_TOKEN=`). `--only <lane-id>[,id]` rebuilds just those lanes; `--fresh` ignores the 24 h response cache in `.tmp/cache` |
 
 Worker (run in `worker/`):
 
@@ -112,13 +112,11 @@ The response contract is `TitleDetails` in `reshape.ts`. **Change it together wi
    now and conflicts with `@babel/core` 7). It's in `babel.config.js`. Clear caches with `rm -rf build` if the old error returns.
 2. `index.js` must use the **named** import `import { App } from './src/App'`. A wrong import leaves the splash up, then an
    ANR ("AppNotResponding" in the `.acr`) because the root never renders. The `.acr` will not contain the JS error.
-3. `src/components/PressableButton.tsx` exports `FocusableButton` (file name and export disagree). Rename one of them.
-4. `BrowseScreen.tsx` still has its local `RetryButton`; the planned cleanup is to use `FocusableButton`.
-5. **Jest only runs files under a `/test/` directory** (`testRegex` in `jest.config.json`), so `src/api/curation.test.ts`
+3. **Jest only runs files under a `/test/` directory** (`testRegex` in `jest.config.json`), so `src/api/curation.test.ts`
    is not picked up. Move it to `test/` or change the regex before relying on it.
-6. `worker/test/index.spec.ts` is the wizard's Hello World test and fails against the real router. Rewrite it when tests resume.
-7. The fallback script's auto-picked Archive ids ("archive AUTO (check it)") can be wrong: open `https://archive.org/details/<id>`.
-8. `amazon-devices/keplerscript-commonmodules` drags in an old `metro-react-native-babel-preset@0.76.9`. Keep
+4. `worker/test/index.spec.ts` is the wizard's Hello World test and fails against the real router. Rewrite it when tests resume.
+5. The fallback script's auto-picked Archive ids ("archive AUTO (check it)") can be wrong: open `https://archive.org/details/<id>`.
+6. `amazon-devices/keplerscript-commonmodules` drags in an old `metro-react-native-babel-preset@0.76.9`. Keep
    `@react-native/babel-preset` in `babel.config.js`.
 9. Harmless log noise: `NativeEventEmitter ... addListener`, `InteractionManager deprecated`, `topPress`, `RCTSafeAreaView`,
    Watchman recrawl warnings, `cp: ... assets/*` while there are no bundled assets.
@@ -136,7 +134,7 @@ The response contract is `TitleDetails` in `reshape.ts`. **Change it together wi
 
 Done: navigation (Browse > Details), fallback home, Zod contracts, `px()` scaling, Worker title route (deployed), title details on screen.
 
-Next, in order: regenerate the 15-lane fallback home and review the report; script step 4 (tidier report, `--only <lane-id>`, response cache in `.tmp/`), cast row, provider
+Next, in order: regenerate the 15-lane fallback home and review the report, cast row, provider
 buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, wire Bootstrap and the splash, `/v1/home` on
 the Worker replacing the bundled fallback, then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
 
@@ -144,6 +142,9 @@ Fallback home: `scripts/fallback-input.json` defines 15 lanes as **sources** (`m
 `archive` = one collection search) with a `limit` (20 per TMDB lane, which is one request, so no paging; up to 40 for Archive lanes).
 `build-fallback.mjs` builds `src/data/homeFallback.json` from it. Titles must agree between TMDB and the Archive (see `isSameTitle`),
 and free lanes need an Archive `.mp4`. Review the report for "archive AUTO (check it)" rows.
+Any lane can set `"exclude": [tmdbId, ...]`. Archive lanes skip titles already in an earlier free lane, so lane order matters.
+Only ship Archive titles you are confident are public domain or openly licensed: popularity-sorted collections include
+copyrighted uploads and adult exploitation films, which is what `exclude` is for.
 
 ## Design docs (Claude Docs)
 

@@ -7,7 +7,7 @@ import { backdropUrl } from '../../utils/imageUrl';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import type { TitleDetails } from '../../types/tmdb';
 import { useTitleDetails } from './hooks/useTitleDetails';
-import { FocusableButton } from '../../components/PressableButton';
+import { FocusableButton } from '../../components/FocusableButton';
 
 // 148 -> "2h 28m", 45 -> "45m"
 function formatRuntime(minutes: number): string {
