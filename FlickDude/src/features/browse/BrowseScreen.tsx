@@ -1,5 +1,5 @@
 // src/features/browse/BrowseScreen.tsx
-import React, { RefObject, useCallback, useRef, useState } from 'react';
+import React, { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -120,20 +120,6 @@ function RetryButton({ onPress }: { onPress: () => void }) {
     </Pressable>
   );
 }
-
-/*
-export function BrowseScreen({ navigation }: BrowseScreenProps) {
-  navigation.navigate('Details', {
-    tmdbId: item.tmdbId,
-    mediaType: item.mediaType,
-    title: item.title,
-    playback: item.playback,
-  });
-  // navigation.navigate('Detail', ...) or a missing tmdbId → compile error
-}
-
-
-*/
 
 const styles = StyleSheet.create({
   screen: {
