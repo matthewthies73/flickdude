@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "fallback-2026-12-08",
-  "publishedAt": "2026-12-08T16:48:27.680Z",
+  "version": "fallback-2026-12-09",
+  "publishedAt": "2026-12-09T16:38:29.281Z",
   "lanes": [
     {
       "id": "free-classics",
@@ -96,6 +96,913 @@
             "type": "archive",
             "id": "plan.-9.-from.-outer.-space.-1957"
           }
+        },
+        {
+          "tmdbId": 964,
+          "mediaType": "movie",
+          "title": "The Phantom of the Opera",
+          "year": 1925,
+          "posterPath": "/mvaYpAYj957C2tlq3vVJPSzGJXK.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "ThePhantomoftheOpera"
+          }
+        },
+        {
+          "tmdbId": 19,
+          "mediaType": "movie",
+          "title": "Metropolis",
+          "year": 1927,
+          "posterPath": "/kr9wXRN23zLuWJIelahas1mtnYj.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "metropolis-1927-giorgio-moroders-edition-1080p-blu-ray-remux-avc-dts-hd-ma-5.1"
+          }
+        },
+        {
+          "tmdbId": 775,
+          "mediaType": "movie",
+          "title": "A Trip to the Moon",
+          "year": 1902,
+          "posterPath": "/9o0v5LLFk51nyTBHZSre6OB37n2.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "ATripToTheMoonGeorgeMelies"
+          }
+        },
+        {
+          "tmdbId": 234,
+          "mediaType": "movie",
+          "title": "The Cabinet of Dr. Caligari",
+          "year": 1920,
+          "posterPath": "/myK9DeIsXWGKgUTZyGXg2IfFk0W.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "NightOfTheLivingDeadwithSpanishSubtitles"
+          }
+        },
+        {
+          "tmdbId": 992,
+          "mediaType": "movie",
+          "title": "Sherlock Jr.",
+          "year": 1924,
+          "posterPath": "/1G9r3rqtbFAQuyWKOZm4Y5J5s7Q.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "MyMovie_20190318"
+          }
+        },
+        {
+          "tmdbId": 10098,
+          "mediaType": "movie",
+          "title": "The Kid",
+          "year": 1921,
+          "posterPath": "/drgMcyTsySQBnUPGaBThCHGdlWT.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Brzdac1921"
+          }
+        },
+        {
+          "tmdbId": 16093,
+          "mediaType": "movie",
+          "title": "Carnival of Souls",
+          "year": 1962,
+          "posterPath": "/9ddPGH7kMe81xznwIKCt17VFUPi.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "CarnivalofSouls"
+          }
+        },
+        {
+          "tmdbId": 18995,
+          "mediaType": "movie",
+          "title": "D.O.A.",
+          "year": 1949,
+          "posterPath": "/m7wZXWOt9XQKJT8r9pbAFo7jB46.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "doa-1949"
+          }
+        },
+        {
+          "tmdbId": 21159,
+          "mediaType": "movie",
+          "title": "The Last Man on Earth",
+          "year": 1964,
+          "posterPath": "/tnBdjQsYS0bvfrrL6PdexThqtUE.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheLastManOnEarth1964_201808"
+          }
+        },
+        {
+          "tmdbId": 20246,
+          "mediaType": "movie",
+          "title": "The Stranger",
+          "year": 1946,
+          "posterPath": "/bzjoPScBLUWpSu10m3GbSbSwVhS.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheStranger_0"
+          }
+        },
+        {
+          "tmdbId": 22596,
+          "mediaType": "movie",
+          "title": "Safety Last!",
+          "year": 1923,
+          "posterPath": "/fEt5HWJ32ek8ibef7zSZnA00Jp0.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "safety-last-1923-silent-film-noir-comedy-short"
+          }
+        }
+      ]
+    },
+    {
+      "id": "free-feature-films",
+      "slug": "free-feature-films",
+      "title": "Free Feature Films",
+      "type": "free",
+      "items": [
+        {
+          "tmdbId": 40091,
+          "mediaType": "movie",
+          "title": "Sex Madness",
+          "year": 1938,
+          "posterPath": "/519C46QndlC4AB3hxEbj3j00BEm.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "sex_madness"
+          }
+        },
+        {
+          "tmdbId": 3085,
+          "mediaType": "movie",
+          "title": "His Girl Friday",
+          "year": 1940,
+          "posterPath": "/lu86Y9zTPH3neCiUzLzHCEFHf7f.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "his_girl_friday"
+          }
+        },
+        {
+          "tmdbId": 15856,
+          "mediaType": "movie",
+          "title": "House on Haunted Hill",
+          "year": 1959,
+          "posterPath": "/g5kdFt3piV3w1pG65W9sSToJ7HB.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "house_on_haunted_hill_ipod"
+          }
+        },
+        {
+          "tmdbId": 23033,
+          "mediaType": "movie",
+          "title": "Jungle Book",
+          "year": 1942,
+          "posterPath": "/zYkffyYCFO1Li1f20MyaAYUaYC4.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "JungleBook"
+          }
+        },
+        {
+          "tmdbId": 20529,
+          "mediaType": "movie",
+          "title": "Sita Sings the Blues",
+          "year": 2008,
+          "posterPath": "/hrtW78FNfwFSiIetgey0cR8AT0g.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Sita_Sings_the_Blues"
+          }
+        },
+        {
+          "tmdbId": 117772,
+          "mediaType": "movie",
+          "title": "The Pied Piper of Hamelin",
+          "year": 1957,
+          "posterPath": "/6IDkEN8l5vzS575RJw6KwgrAzTc.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "The_Pied_Piper_of_Hamelin"
+          }
+        },
+        {
+          "tmdbId": 25318,
+          "mediaType": "movie",
+          "title": "Escape from Sobibor",
+          "year": 1987,
+          "posterPath": "/sAeljrIHTtKgJ2BaVoa9oCTmD4u.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Escape_From_Sobibor.avi"
+          }
+        },
+        {
+          "tmdbId": 207659,
+          "mediaType": "movie",
+          "title": "Nazi Concentration Camps",
+          "year": 1945,
+          "posterPath": "/ihhIITb37XmCPf6ST31fkToUjei.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "nazi_concentration_camps"
+          }
+        },
+        {
+          "tmdbId": 22758,
+          "mediaType": "movie",
+          "title": "Bloody Pit of Horror",
+          "year": 1965,
+          "posterPath": "/xCBV9KEvgGx5CseJAaPt0r7zX9c.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "BloodyPitOfHorror"
+          }
+        },
+        {
+          "tmdbId": 130816,
+          "mediaType": "movie",
+          "title": "Abraham Lincoln",
+          "year": 1930,
+          "posterPath": "/4BOmqevJBC5gBfQNXpa2epf27yO.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "abraham_lincoln"
+          }
+        },
+        {
+          "tmdbId": 20417,
+          "mediaType": "movie",
+          "title": "Dressed to Kill",
+          "year": 1946,
+          "posterPath": "/oD4z3ON2ciLMv6obEH2K8tGThWG.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "dressed_to_kill"
+          }
+        },
+        {
+          "tmdbId": 60991,
+          "mediaType": "movie",
+          "title": "Diary of a Nudist",
+          "year": 1961,
+          "posterPath": "/sMXPq4JsJLfDzyNcoudObnlDb8r.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "DiaryofaNudist"
+          }
+        },
+        {
+          "tmdbId": 18398,
+          "mediaType": "movie",
+          "title": "Suddenly",
+          "year": 1954,
+          "posterPath": "/v0eQfRMVJtvEkaJjBsSrd6ri1UI.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "suddenly"
+          }
+        },
+        {
+          "tmdbId": 20246,
+          "mediaType": "movie",
+          "title": "The Stranger",
+          "year": 1946,
+          "posterPath": "/bzjoPScBLUWpSu10m3GbSbSwVhS.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheStranger_0"
+          }
+        },
+        {
+          "tmdbId": 15263,
+          "mediaType": "movie",
+          "title": "McLintock!",
+          "year": 1963,
+          "posterPath": "/qRVKTwagLaJfqODKnCSlHofqMsU.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "mclintok_widescreen"
+          }
+        },
+        {
+          "tmdbId": 76089,
+          "mediaType": "movie",
+          "title": "Tarzan's Revenge",
+          "year": 1938,
+          "posterPath": "/52wnUGl9hoIKBfb77TQtMCRWk5S.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "tarzans_revenge"
+          }
+        },
+        {
+          "tmdbId": 18649,
+          "mediaType": "movie",
+          "title": "My Favorite Brunette",
+          "year": 1947,
+          "posterPath": "/tTI4QFLQirmIw6YLR5kRAKyDKvv.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "my_favorite_brunette"
+          }
+        },
+        {
+          "tmdbId": 964,
+          "mediaType": "movie",
+          "title": "The Phantom of the Opera",
+          "year": 1925,
+          "posterPath": "/mvaYpAYj957C2tlq3vVJPSzGJXK.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "ThePhantomoftheOpera"
+          }
+        },
+        {
+          "tmdbId": 42518,
+          "mediaType": "movie",
+          "title": "Gulliver's Travels",
+          "year": 1939,
+          "posterPath": "/fiwAJIAnSqWbU3JphqN8Y80mFM6.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "gullivers_travels1939"
+          }
+        },
+        {
+          "tmdbId": 30266,
+          "mediaType": "movie",
+          "title": "20,000 Leagues Under the Sea",
+          "year": 1916,
+          "posterPath": "/edY5eDCC08OUKjS0k7zWUxYM9BB.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "20000LeaguesUndertheSea"
+          }
+        },
+        {
+          "tmdbId": 2981,
+          "mediaType": "movie",
+          "title": "The Lost World",
+          "year": 1925,
+          "posterPath": "/411VnWtYJdEFKiaGqJOeTmBv8th.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "lost_world"
+          }
+        },
+        {
+          "tmdbId": 23045,
+          "mediaType": "movie",
+          "title": "Killers from Space",
+          "year": 1954,
+          "posterPath": "/ajQgkwtcVvjqBcDq31qwbn8svyT.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Killers_from_space"
+          }
+        },
+        {
+          "tmdbId": 17058,
+          "mediaType": "movie",
+          "title": "Scarlet Street",
+          "year": 1945,
+          "posterPath": "/eGEDor1BWSQGaLtOntPHUSqNzRC.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "ScarletStreet"
+          }
+        },
+        {
+          "tmdbId": 18646,
+          "mediaType": "movie",
+          "title": "Royal Wedding",
+          "year": 1951,
+          "posterPath": "/5hOyBgsmSApFl10ZfaYxUTQu5Ze.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "royal_wedding"
+          }
+        },
+        {
+          "tmdbId": 43870,
+          "mediaType": "movie",
+          "title": "As You Like It",
+          "year": 1936,
+          "posterPath": "/cFqeRUmLdW00qmRvxXFOsRQ0mfj.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "AsYouLikeIt1936"
+          }
+        },
+        {
+          "tmdbId": 32574,
+          "mediaType": "movie",
+          "title": "Meet John Doe",
+          "year": 1941,
+          "posterPath": "/dnBZbFE2OGlTGNGBVTn6t83tJtd.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "meet_john_doe"
+          }
+        },
+        {
+          "tmdbId": 22999,
+          "mediaType": "movie",
+          "title": "The Flying Deuces",
+          "year": 1939,
+          "posterPath": "/wXXA3s9tzRV7tgiFqhm7Nvu9W8B.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheFlyingDeuces"
+          }
+        },
+        {
+          "tmdbId": 2078,
+          "mediaType": "movie",
+          "title": "The Pawnshop",
+          "year": 1916,
+          "posterPath": "/gBKc0hxfrlLr2YQLnq16fzadusM.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "CC_1916_10_02_ThePawnshop"
+          }
+        },
+        {
+          "tmdbId": 25503,
+          "mediaType": "movie",
+          "title": "Impact",
+          "year": 1949,
+          "posterPath": "/tNF03oWEefF5dImf0uOt1QgYdew.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "impact"
+          }
+        },
+        {
+          "tmdbId": 47605,
+          "mediaType": "movie",
+          "title": "War of the Planets",
+          "year": 1977,
+          "posterPath": "/hLYmiAEMDVoWplR8wWiaIgPuYN2.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Cosmos_War_of_the_Planets"
+          }
+        },
+        {
+          "tmdbId": 43386,
+          "mediaType": "movie",
+          "title": "Cyrano de Bergerac",
+          "year": 1950,
+          "posterPath": "/l4JFOXslwb90opz8xozfIhPke8z.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Cyrano_DeBergerac"
+          }
+        },
+        {
+          "tmdbId": 16093,
+          "mediaType": "movie",
+          "title": "Carnival of Souls",
+          "year": 1962,
+          "posterPath": "/9ddPGH7kMe81xznwIKCt17VFUPi.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "CarnivalofSouls"
+          }
+        },
+        {
+          "tmdbId": 76950,
+          "mediaType": "movie",
+          "title": "Tarzan and the Green Goddess",
+          "year": 1938,
+          "posterPath": "/fkDjW6Rn45QYc8qmf3k1AMmv2Vf.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "tarzan_and_the_green_goddess"
+          }
+        },
+        {
+          "tmdbId": 244625,
+          "mediaType": "movie",
+          "title": "The Gun and the Pulpit",
+          "year": 1974,
+          "posterPath": "/me4WegXiFPr1IZmhYk8BxjMyYdY.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "cco_thegunandthepulpit"
+          }
+        },
+        {
+          "tmdbId": 23342,
+          "mediaType": "movie",
+          "title": "Quicksand",
+          "year": 1950,
+          "posterPath": "/rTtFvxrHpLECgLE86zStkHYxTyx.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Quicksand_clear"
+          }
+        },
+        {
+          "tmdbId": 70233,
+          "mediaType": "movie",
+          "title": "Teaserama",
+          "year": 1955,
+          "posterPath": "/zRyEb8m8LYkTaUEW7FsQLHqT7l2.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Teaserama"
+          }
+        },
+        {
+          "tmdbId": 399207,
+          "mediaType": "movie",
+          "title": "World Without Shame",
+          "year": 1962,
+          "posterPath": "/jJ7lFrnBJdz6PEEhUKSXDCg0qXQ.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "shame_"
+          }
+        },
+        {
+          "tmdbId": 643,
+          "mediaType": "movie",
+          "title": "Battleship Potemkin",
+          "year": 1925,
+          "posterPath": "/hZmsRLsCnE9Zshf1YJONUpCOhds.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "BattleshipPotemkin"
+          }
+        },
+        {
+          "tmdbId": 618,
+          "mediaType": "movie",
+          "title": "The Birth of a Nation",
+          "year": 1915,
+          "posterPath": "/f9MkgI1ObRVvJwWgJyWtRbgyWng.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "dw_griffith_birth_of_a_nation"
+          }
+        },
+        {
+          "tmdbId": 653,
+          "mediaType": "movie",
+          "title": "Nosferatu",
+          "year": 1922,
+          "posterPath": "/zv7J85D8CC9qYagAEhPM63CIG6j.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Nosferatu_most_complete_version_93_mins."
+          }
+        }
+      ]
+    },
+    {
+      "id": "free-scifi-horror",
+      "slug": "free-scifi-horror",
+      "title": "Free Sci-Fi and Horror",
+      "type": "free",
+      "items": [
+        {
+          "tmdbId": 15856,
+          "mediaType": "movie",
+          "title": "House on Haunted Hill",
+          "year": 1959,
+          "posterPath": "/g5kdFt3piV3w1pG65W9sSToJ7HB.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "house_on_haunted_hill_ipod"
+          }
+        },
+        {
+          "tmdbId": 22758,
+          "mediaType": "movie",
+          "title": "Bloody Pit of Horror",
+          "year": 1965,
+          "posterPath": "/xCBV9KEvgGx5CseJAaPt0r7zX9c.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "BloodyPitOfHorror"
+          }
+        },
+        {
+          "tmdbId": 964,
+          "mediaType": "movie",
+          "title": "The Phantom of the Opera",
+          "year": 1925,
+          "posterPath": "/mvaYpAYj957C2tlq3vVJPSzGJXK.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "ThePhantomoftheOpera"
+          }
+        },
+        {
+          "tmdbId": 30266,
+          "mediaType": "movie",
+          "title": "20,000 Leagues Under the Sea",
+          "year": 1916,
+          "posterPath": "/edY5eDCC08OUKjS0k7zWUxYM9BB.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "20000LeaguesUndertheSea"
+          }
+        },
+        {
+          "tmdbId": 2981,
+          "mediaType": "movie",
+          "title": "The Lost World",
+          "year": 1925,
+          "posterPath": "/411VnWtYJdEFKiaGqJOeTmBv8th.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "lost_world"
+          }
+        },
+        {
+          "tmdbId": 16093,
+          "mediaType": "movie",
+          "title": "Carnival of Souls",
+          "year": 1962,
+          "posterPath": "/9ddPGH7kMe81xznwIKCt17VFUPi.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "CarnivalofSouls"
+          }
+        },
+        {
+          "tmdbId": 653,
+          "mediaType": "movie",
+          "title": "Nosferatu",
+          "year": 1922,
+          "posterPath": "/zv7J85D8CC9qYagAEhPM63CIG6j.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Nosferatu_most_complete_version_93_mins."
+          }
+        },
+        {
+          "tmdbId": 28046,
+          "mediaType": "movie",
+          "title": "The Ghoul",
+          "year": 1933,
+          "posterPath": "/dmMBlNiGLQJRVNGgy8SRnscidUn.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheGhoul"
+          }
+        },
+        {
+          "tmdbId": 22688,
+          "mediaType": "movie",
+          "title": "Angel on My Shoulder",
+          "year": 1946,
+          "posterPath": "/6nKIHzDdtsWZ1xJOym0IuMUPMvu.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "angel_on_my_shoulder"
+          }
+        },
+        {
+          "tmdbId": 26860,
+          "mediaType": "movie",
+          "title": "White Zombie",
+          "year": 1932,
+          "posterPath": "/s5DnfWHGeCExlweIFF4JOHKyx3H.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "white_zombie"
+          }
+        },
+        {
+          "tmdbId": 10331,
+          "mediaType": "movie",
+          "title": "Night of the Living Dead",
+          "year": 1968,
+          "posterPath": "/cnVAhFo8S8tVQL91RKmK53ZoXUD.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "night_of_the_living_dead_dvd"
+          }
+        },
+        {
+          "tmdbId": 1994,
+          "mediaType": "movie",
+          "title": "The Most Dangerous Game",
+          "year": 1932,
+          "posterPath": "/3aNlOIFlGOnIzxqvAWpgm5Sly1H.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheMostDangerousGame"
+          }
+        },
+        {
+          "tmdbId": 28673,
+          "mediaType": "movie",
+          "title": "Nightmare Castle",
+          "year": 1965,
+          "posterPath": "/rP53nQzUYJ04ur6Mb7XSaahW1vN.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "nightmare_castle"
+          }
+        },
+        {
+          "tmdbId": 49353,
+          "mediaType": "movie",
+          "title": "Snowbeast",
+          "year": 1977,
+          "posterPath": "/l8myZtBJiucZag5yVSCKrfexKIH.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Snowbeast_436"
+          }
+        },
+        {
+          "tmdbId": 20126,
+          "mediaType": "movie",
+          "title": "Deep Red",
+          "year": 1975,
+          "posterPath": "/wq7RxV5gMvgO0EKeWpNhegnpJBh.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "DeepRed1975"
+          }
+        },
+        {
+          "tmdbId": 29609,
+          "mediaType": "movie",
+          "title": "The Ghost Train",
+          "year": 1941,
+          "posterPath": "/aHpUL7rUjAGHcKJmzoQcnsphanU.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheGhostTrain"
+          }
+        },
+        {
+          "tmdbId": 22699,
+          "mediaType": "movie",
+          "title": "Atom Age Vampire",
+          "year": 1960,
+          "posterPath": "/nMwOVezYX24qmNs5HLyxEhDRoO6.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "AtomAgeVampire"
+          }
+        },
+        {
+          "tmdbId": 41972,
+          "mediaType": "movie",
+          "title": "Virus",
+          "year": 1980,
+          "posterPath": "/1jv3Flxe5DS6D4i0W6Q8r652wW.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "cco_virus"
+          }
+        },
+        {
+          "tmdbId": 23104,
+          "mediaType": "movie",
+          "title": "King of the Zombies",
+          "year": 1941,
+          "posterPath": "/8aR8TjqGCHqBWlntgPK2N7nFnNC.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "King_of_the_Zombies"
+          }
+        },
+        {
+          "tmdbId": 28734,
+          "mediaType": "movie",
+          "title": "Hellhole",
+          "year": 1985,
+          "posterPath": "/g6wm2BVwIjgFoi2ylT2EmksM1Ry.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "hellhole.-1985.1080p.-blu-ray.-h-264.-aac-rarbg"
+          }
+        },
+        {
+          "tmdbId": 71944,
+          "mediaType": "movie",
+          "title": "How Awful About Allan",
+          "year": 1970,
+          "posterPath": "/cr6HZiuYl733T5a7ekzXgS16hz.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "HowAwfulAboutAllan"
+          }
+        },
+        {
+          "tmdbId": 42186,
+          "mediaType": "movie",
+          "title": "Bluebeard",
+          "year": 1944,
+          "posterPath": "/6S0waXu4haFamrSxRPKHQje0FKH.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Bluebeard"
+          }
+        },
+        {
+          "tmdbId": 48202,
+          "mediaType": "movie",
+          "title": "Creature from the Haunted Sea",
+          "year": 1961,
+          "posterPath": "/uIRnzwocSpXNaRLrGYDsPAS1GYO.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "CreatureFromTheHauntedSea"
+          }
+        },
+        {
+          "tmdbId": 29103,
+          "mediaType": "movie",
+          "title": "The Sadist",
+          "year": 1963,
+          "posterPath": "/3m1pUOGi568pXGNO3pQYi9ko8JR.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "The_Sadist"
+          }
+        },
+        {
+          "tmdbId": 2972,
+          "mediaType": "movie",
+          "title": "The Golem: How He Came into the World",
+          "year": 1920,
+          "posterPath": "/7zdqM0MgZBfy3tuJdNO4cWAGBtj.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheGolem_893"
+          }
+        },
+        {
+          "tmdbId": 45803,
+          "mediaType": "movie",
+          "title": "Svengali",
+          "year": 1931,
+          "posterPath": "/jLE87vAc9bqytSZAfU76MmnQdMh.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "SvengaliJohnBarrymoreBKCap1931"
+          }
+        },
+        {
+          "tmdbId": 31655,
+          "mediaType": "movie",
+          "title": "The Terror",
+          "year": 1963,
+          "posterPath": "/7ls64LquXB0nc5MkJFWyWaXlBLj.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheTerror"
+          }
+        },
+        {
+          "tmdbId": 38346,
+          "mediaType": "movie",
+          "title": "Bowery at Midnight",
+          "year": 1942,
+          "posterPath": "/lDWHvIotQkogG77wHVuMT8mF8P.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "Bowery_at_Midnight"
+          }
+        },
+        {
+          "tmdbId": 22718,
+          "mediaType": "movie",
+          "title": "Attack of the Giant Leeches",
+          "year": 1959,
+          "posterPath": "/n3dAhWfWxsNQJ5ZUcn8Q3mW8EIP.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "AttackOfTheGiantLeeches"
+          }
+        },
+        {
+          "tmdbId": 26922,
+          "mediaType": "movie",
+          "title": "The Corpse Vanishes",
+          "year": 1942,
+          "posterPath": "/ur7omgilzhWeHKW9Spd3ueHFbC1.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "TheCorpseVanishes"
+          }
         }
       ]
     },
@@ -184,6 +1091,126 @@
           "playback": {
             "type": "providers"
           }
+        },
+        {
+          "tmdbId": 335984,
+          "mediaType": "movie",
+          "title": "Blade Runner 2049",
+          "year": 2017,
+          "posterPath": "/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 157336,
+          "mediaType": "movie",
+          "title": "Interstellar",
+          "year": 2014,
+          "posterPath": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 155,
+          "mediaType": "movie",
+          "title": "The Dark Knight",
+          "year": 2008,
+          "posterPath": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 244786,
+          "mediaType": "movie",
+          "title": "Whiplash",
+          "year": 2014,
+          "posterPath": "/7fn624j5lj3xTme2SgiLCeuedmO.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 419430,
+          "mediaType": "movie",
+          "title": "Get Out",
+          "year": 2017,
+          "posterPath": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 438631,
+          "mediaType": "movie",
+          "title": "Dune",
+          "year": 2021,
+          "posterPath": "/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 680,
+          "mediaType": "movie",
+          "title": "Pulp Fiction",
+          "year": 1994,
+          "posterPath": "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 348,
+          "mediaType": "movie",
+          "title": "Alien",
+          "year": 1979,
+          "posterPath": "/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 769,
+          "mediaType": "movie",
+          "title": "GoodFellas",
+          "year": 1990,
+          "posterPath": "/9OkCLM73MIU2CrKZbqiT8Ln1wY2.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 120467,
+          "mediaType": "movie",
+          "title": "The Grand Budapest Hotel",
+          "year": 2014,
+          "posterPath": "/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 376867,
+          "mediaType": "movie",
+          "title": "Moonlight",
+          "year": 2016,
+          "posterPath": "/qLnfEmPrDjJfPyyddLJPkXmshkp.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 546554,
+          "mediaType": "movie",
+          "title": "Knives Out",
+          "year": 2019,
+          "posterPath": "/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
+          "playback": {
+            "type": "providers"
+          }
         }
       ]
     },
@@ -249,6 +1276,2226 @@
           "title": "Planet Earth",
           "year": 2006,
           "posterPath": "/bNcNxUtZ520d5de5s78onoiSiwQ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 60059,
+          "mediaType": "tv",
+          "title": "Better Call Saul",
+          "year": 2015,
+          "posterPath": "/fC2HDm5t0kHl7mTm7jxMR31b7by.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1438,
+          "mediaType": "tv",
+          "title": "The Wire",
+          "year": 2002,
+          "posterPath": "/4lbclFySvugI51fwsyxBTOm4DqK.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1398,
+          "mediaType": "tv",
+          "title": "The Sopranos",
+          "year": 1999,
+          "posterPath": "/rTc7ZXdroqjkKivFPvCPX0Ru7uw.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 76331,
+          "mediaType": "tv",
+          "title": "Succession",
+          "year": 2018,
+          "posterPath": "/z0XiwdrCQ9yVIr4O0pxzaAYRxdW.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 87108,
+          "mediaType": "tv",
+          "title": "Chernobyl",
+          "year": 2019,
+          "posterPath": "/hlLXt2tOPT6RRnjiUmoxyG1LTFi.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1399,
+          "mediaType": "tv",
+          "title": "Game of Thrones",
+          "year": 2011,
+          "posterPath": "/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 42009,
+          "mediaType": "tv",
+          "title": "Black Mirror",
+          "year": 2011,
+          "posterPath": "/seN6rRfN0I6n8iDXjlSMk1QjNcq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 136315,
+          "mediaType": "tv",
+          "title": "The Bear",
+          "year": 2022,
+          "posterPath": "/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 60622,
+          "mediaType": "tv",
+          "title": "Fargo",
+          "year": 2014,
+          "posterPath": "/a3VW6khsyUVKrG0GBCWFG3NzWPX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 94605,
+          "mediaType": "tv",
+          "title": "Arcane",
+          "year": 2021,
+          "posterPath": "/87C0wecB8bHb1PsrKBI4kJiEkgV.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 70523,
+          "mediaType": "tv",
+          "title": "Dark",
+          "year": 2017,
+          "posterPath": "/wiiyc3m6HKaQhFBYeuM7ySCNQsG.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 97546,
+          "mediaType": "tv",
+          "title": "Ted Lasso",
+          "year": 2020,
+          "posterPath": "/uRHsiw1wLxPHFXkkv4Ix1s0O6f4.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1104,
+          "mediaType": "tv",
+          "title": "Mad Men",
+          "year": 2007,
+          "posterPath": "/5jOedTeytYzlJZwU66MFjmLHhHX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 67070,
+          "mediaType": "tv",
+          "title": "Fleabag",
+          "year": 2016,
+          "posterPath": "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trending-movies",
+      "slug": "trending-movies",
+      "title": "Trending Movies",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 1003596,
+          "mediaType": "movie",
+          "title": "Avengers: Doomsday",
+          "year": 2026,
+          "posterPath": "/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1170608,
+          "mediaType": "movie",
+          "title": "Dune: Part Three",
+          "year": 2026,
+          "posterPath": "/d43fvHQsIMa4kpyhKXw0haEJIvI.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1400940,
+          "mediaType": "movie",
+          "title": "Clayface",
+          "year": 2026,
+          "posterPath": "/9l1NuFjel2j89hiuiJbsxfblqjy.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1437511,
+          "mediaType": "movie",
+          "title": "How to Rob a Bank",
+          "year": 2026,
+          "posterPath": "/ifYDZkr2qkHFz87TNVvlxajOxl5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 791523,
+          "mediaType": "movie",
+          "title": "Wildwood",
+          "year": 2026,
+          "posterPath": "/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1137888,
+          "mediaType": "movie",
+          "title": "The Man with the Bag",
+          "year": 2026,
+          "posterPath": "/s5nq2q5tB9N0nUYsZE9LR1BuQw6.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1401586,
+          "mediaType": "movie",
+          "title": "Sonic the Hedgehog 4",
+          "year": 2027,
+          "posterPath": "/fszzCq8FHAw0Z5aTu9EuRtcpDuP.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 969681,
+          "mediaType": "movie",
+          "title": "Spider-Man: Brand New Day",
+          "year": 2026,
+          "posterPath": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1368337,
+          "mediaType": "movie",
+          "title": "The Odyssey",
+          "year": 2026,
+          "posterPath": "/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1379537,
+          "mediaType": "movie",
+          "title": "The Gallerist",
+          "year": 2026,
+          "posterPath": "/i6UlG5u8BTsbsSnjFvcoqy68gDH.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1765072,
+          "mediaType": "movie",
+          "title": "You Can See Everything",
+          "year": 2026,
+          "posterPath": "/1CfIdJEAm3m1bgZ0jgjmZRxiCi5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 858035,
+          "mediaType": "movie",
+          "title": "Klara and the Sun",
+          "year": 2026,
+          "posterPath": "/xqovj2p6HRsgHxN81qYAYF4StgM.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1300968,
+          "mediaType": "movie",
+          "title": "The Hunger Games: Sunrise on the Reaping",
+          "year": 2026,
+          "posterPath": "/5ffVOGY3x3Sn3jovzvycJeizpks.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1255833,
+          "mediaType": "movie",
+          "title": "Whalefall",
+          "year": 2026,
+          "posterPath": "/vjTYUTgh9nO88i6HZ4YPRhiFL05.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1078446,
+          "mediaType": "movie",
+          "title": "Violent Night 2",
+          "year": 2026,
+          "posterPath": "/7HPvgItDw9NgW3iy4tFRRuGNbuN.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1422041,
+          "mediaType": "movie",
+          "title": "LA BOLA NEGRA",
+          "year": 2026,
+          "posterPath": "/rAG97wRYka5eXXJW7qSFTMTLfVX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1402181,
+          "mediaType": "movie",
+          "title": "Scene",
+          "year": 2026,
+          "posterPath": "/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1288438,
+          "mediaType": "movie",
+          "title": "Godzilla x Kong: Supernova",
+          "year": 2027,
+          "posterPath": "/7joh6rMXkO3R1JylkOKBw263d5y.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1058424,
+          "mediaType": "movie",
+          "title": "Hope",
+          "year": 2026,
+          "posterPath": "/6VY1ZKgpsc8CfGsQcCGiYEgHdH0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1588626,
+          "mediaType": "movie",
+          "title": "In a Holidaze",
+          "year": 2026,
+          "posterPath": "/xJDXz51NMvxZMnLuw8Li6Z1Obhz.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trending-tv",
+      "slug": "trending-tv",
+      "title": "Trending TV",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 64840,
+          "mediaType": "tv",
+          "title": "Signal",
+          "year": 2016,
+          "posterPath": "/9icDiP3TCTade5zGO6BizxaIp1o.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 250670,
+          "mediaType": "tv",
+          "title": "Maxton Hall – The World Between Us",
+          "year": 2024,
+          "posterPath": "/slKAbvY2CjAIyJFqoLSh1WICzg6.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 310818,
+          "mediaType": "tv",
+          "title": "Yunchu's Vengeance",
+          "year": 2026,
+          "posterPath": "/w7ESXIZRr53e09X9uJ6QugUk6it.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 107113,
+          "mediaType": "tv",
+          "title": "Only Murders in the Building",
+          "year": 2021,
+          "posterPath": "/tvdmO28R440JQVdThrNPrOl5vBm.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 336108,
+          "mediaType": "tv",
+          "title": "Grifters",
+          "year": 2026,
+          "posterPath": "/qNFhh1JqBAtJti0w2ztLEvZKvKT.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 258862,
+          "mediaType": "tv",
+          "title": "Sacred Jewel",
+          "year": 2026,
+          "posterPath": "/fOQiU9RNvQDhvkGGhAS1PsphZmL.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 294607,
+          "mediaType": "tv",
+          "title": "Trinity",
+          "year": 2026,
+          "posterPath": "/d5n8wccPZ9UVr4Qx8SpYvXCER4R.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 224377,
+          "mediaType": "tv",
+          "title": "Harry Potter",
+          "year": 2026,
+          "posterPath": "/6spxkjxCcog8HR3cLsDVROsjz3h.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 288672,
+          "mediaType": "tv",
+          "title": "Pride and Prejudice",
+          "year": 2026,
+          "posterPath": "/hWBRvMSkuSlcTwmL06EfOYcI6d8.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 171802,
+          "mediaType": "tv",
+          "title": "Blade Runner 2099",
+          "year": 2026,
+          "posterPath": "/d8IKBDXQvj3d6clsjqydT4xcw14.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 259909,
+          "mediaType": "tv",
+          "title": "Dexter: Resurrection",
+          "year": 2025,
+          "posterPath": "/o2Oyi3boT100bY5kCP4MBiTeetO.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 291507,
+          "mediaType": "tv",
+          "title": "The Body",
+          "year": 2026,
+          "posterPath": "/zleCYDRbW5mKwgZwVK4SNIrKXWx.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 72748,
+          "mediaType": "tv",
+          "title": "Strike",
+          "year": 2017,
+          "posterPath": "/9IF5DMeUcEaPXclFAfyMGP8CRg5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 338215,
+          "mediaType": "tv",
+          "title": "The Riot",
+          "year": 2026,
+          "posterPath": "/iVDjQgaZIvwUAHcUUoEvn5OUloU.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 302987,
+          "mediaType": "tv",
+          "title": "Gift",
+          "year": 2026,
+          "posterPath": "/jqHyLazMYJ370X4zoOfhFjhwfVt.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 247718,
+          "mediaType": "tv",
+          "title": "MobLand",
+          "year": 2025,
+          "posterPath": "/5Xc7WpWsgflfgEMoBlf9TmWhfbH.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 213375,
+          "mediaType": "tv",
+          "title": "VisionQuest",
+          "year": 2026,
+          "posterPath": "/9GYdl2JK4a8y3WfL3CA4sBPQuTq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 153312,
+          "mediaType": "tv",
+          "title": "Tulsa King",
+          "year": 2022,
+          "posterPath": "/y13WOeZ2rz2Ezpws0RJ0I8sQpG4.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 84773,
+          "mediaType": "tv",
+          "title": "The Lord of the Rings: The Rings of Power",
+          "year": 2022,
+          "posterPath": "/bMXWXKM9ydUmMTNvDnYo9QtCBRt.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 130853,
+          "mediaType": "tv",
+          "title": "Bad Monkey",
+          "year": 2024,
+          "posterPath": "/6M74FnsJEB2cl6w5tUMKgxvmUSm.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "top-rated-movies",
+      "slug": "top-rated-movies",
+      "title": "Top Rated Movies",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 278,
+          "mediaType": "movie",
+          "title": "The Shawshank Redemption",
+          "year": 1994,
+          "posterPath": "/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 238,
+          "mediaType": "movie",
+          "title": "The Godfather",
+          "year": 1972,
+          "posterPath": "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 687163,
+          "mediaType": "movie",
+          "title": "Project Hail Mary",
+          "year": 2026,
+          "posterPath": "/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 389,
+          "mediaType": "movie",
+          "title": "12 Angry Men",
+          "year": 1957,
+          "posterPath": "/zhG3vKWyDRaZYoaww1UVAi29T9h.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 240,
+          "mediaType": "movie",
+          "title": "The Godfather Part II",
+          "year": 1974,
+          "posterPath": "/8a1lJs7mFyGhGhZZDT1azJUoQiZ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 424,
+          "mediaType": "movie",
+          "title": "Schindler's List",
+          "year": 1993,
+          "posterPath": "/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 155,
+          "mediaType": "movie",
+          "title": "The Dark Knight",
+          "year": 2008,
+          "posterPath": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 129,
+          "mediaType": "movie",
+          "title": "Spirited Away",
+          "year": 2001,
+          "posterPath": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 122,
+          "mediaType": "movie",
+          "title": "The Lord of the Rings: The Return of the King",
+          "year": 2003,
+          "posterPath": "/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 497,
+          "mediaType": "movie",
+          "title": "The Green Mile",
+          "year": 1999,
+          "posterPath": "/8VG8fDNiy50H4FedGwdSVUPoaJe.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 157336,
+          "mediaType": "movie",
+          "title": "Interstellar",
+          "year": 2014,
+          "posterPath": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 372058,
+          "mediaType": "movie",
+          "title": "Your Name.",
+          "year": 2016,
+          "posterPath": "/vfJFJPepRKapMd5G2ro7klIRysq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 496243,
+          "mediaType": "movie",
+          "title": "Parasite",
+          "year": 2019,
+          "posterPath": "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 680,
+          "mediaType": "movie",
+          "title": "Pulp Fiction",
+          "year": 1994,
+          "posterPath": "/vQWk5YBFWF4bZaofAbv0tShwBvQ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 429,
+          "mediaType": "movie",
+          "title": "The Good, the Bad and the Ugly",
+          "year": 1966,
+          "posterPath": "/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 13,
+          "mediaType": "movie",
+          "title": "Forrest Gump",
+          "year": 1994,
+          "posterPath": "/Cw4hIUIAmSYfK9QfaUW5igp9La.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 120,
+          "mediaType": "movie",
+          "title": "The Lord of the Rings: The Fellowship of the Ring",
+          "year": 2001,
+          "posterPath": "/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 769,
+          "mediaType": "movie",
+          "title": "GoodFellas",
+          "year": 1990,
+          "posterPath": "/9OkCLM73MIU2CrKZbqiT8Ln1wY2.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 12477,
+          "mediaType": "movie",
+          "title": "Grave of the Fireflies",
+          "year": 1988,
+          "posterPath": "/k9tv1rXZbOhH7eiCk378x61kNQ1.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 550,
+          "mediaType": "movie",
+          "title": "Fight Club",
+          "year": 1999,
+          "posterPath": "/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scifi",
+      "slug": "scifi",
+      "title": "Sci-Fi Favorites",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 687163,
+          "mediaType": "movie",
+          "title": "Project Hail Mary",
+          "year": 2026,
+          "posterPath": "/iOb2fjXLbpJgyQXe46n1WtGCnaa.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 157336,
+          "mediaType": "movie",
+          "title": "Interstellar",
+          "year": 2014,
+          "posterPath": "/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 969681,
+          "mediaType": "movie",
+          "title": "Spider-Man: Brand New Day",
+          "year": 2026,
+          "posterPath": "/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 324857,
+          "mediaType": "movie",
+          "title": "Spider-Man: Into the Spider-Verse",
+          "year": 2018,
+          "posterPath": "/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1891,
+          "mediaType": "movie",
+          "title": "The Empire Strikes Back",
+          "year": 1980,
+          "posterPath": "/nNAeTmF4CtdSgMDplXTDPOpYzsX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 27205,
+          "mediaType": "movie",
+          "title": "Inception",
+          "year": 2010,
+          "posterPath": "/ljsZTbVsrQSqZgWeep2B1QiDKuh.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 569094,
+          "mediaType": "movie",
+          "title": "Spider-Man: Across the Spider-Verse",
+          "year": 2023,
+          "posterPath": "/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 105,
+          "mediaType": "movie",
+          "title": "Back to the Future",
+          "year": 1985,
+          "posterPath": "/vN5B5WgYscRGcQpVhHl6p9DDTP0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1184918,
+          "mediaType": "movie",
+          "title": "The Wild Robot",
+          "year": 2024,
+          "posterPath": "/wTnV3PCVW5O92JMrFvvrRcV39RU.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 603,
+          "mediaType": "movie",
+          "title": "The Matrix",
+          "year": 1999,
+          "posterPath": "/dXNAPwY7VrqMAo51EKhhCJfaGb5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 299534,
+          "mediaType": "movie",
+          "title": "Avengers: Endgame",
+          "year": 2019,
+          "posterPath": "/jtDv3lCnST0fZRvdYFwR5CVwK2x.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 299536,
+          "mediaType": "movie",
+          "title": "Avengers: Infinity War",
+          "year": 2018,
+          "posterPath": "/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1124,
+          "mediaType": "movie",
+          "title": "The Prestige",
+          "year": 2006,
+          "posterPath": "/Ag2B2KHKQPukjH7WutmgnnSNurZ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 11,
+          "mediaType": "movie",
+          "title": "Star Wars",
+          "year": 1977,
+          "posterPath": "/fai0rspsNeJCS69wHNjOdWxcI7P.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 280,
+          "mediaType": "movie",
+          "title": "Terminator 2: Judgment Day",
+          "year": 1991,
+          "posterPath": "/jFTVD4XoWQTcg7wdyJKa8PEds5q.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 348,
+          "mediaType": "movie",
+          "title": "Alien",
+          "year": 1979,
+          "posterPath": "/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 185,
+          "mediaType": "movie",
+          "title": "A Clockwork Orange",
+          "year": 1971,
+          "posterPath": "/4sHeTAp65WrSSuc05nRBKddhBxO.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 693134,
+          "mediaType": "movie",
+          "title": "Dune: Part Two",
+          "year": 2024,
+          "posterPath": "/6izwz7rsy95ARzTR3poZ8H6c5pp.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 10681,
+          "mediaType": "movie",
+          "title": "WALL·E",
+          "year": 2008,
+          "posterPath": "/hbhFnRzzg6ZDmm8YAmxBnQpQIPh.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 38,
+          "mediaType": "movie",
+          "title": "Eternal Sunshine of the Spotless Mind",
+          "year": 2004,
+          "posterPath": "/5MwkWH9tYHv3mV9OdYTMR5qreIz.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "horror",
+      "slug": "horror",
+      "title": "Horror Night",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 539,
+          "mediaType": "movie",
+          "title": "Psycho",
+          "year": 1960,
+          "posterPath": "/yz4QVqPx3h1hD1DfqqQkCq3rmxW.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 694,
+          "mediaType": "movie",
+          "title": "The Shining",
+          "year": 1980,
+          "posterPath": "/uAR0AWqhQL1hQa69UDEbb2rE5Wx.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 25237,
+          "mediaType": "movie",
+          "title": "Come and See",
+          "year": 1985,
+          "posterPath": "/qNbMsKVzigERgJUbwf8pKyZogpb.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 348,
+          "mediaType": "movie",
+          "title": "Alien",
+          "year": 1979,
+          "posterPath": "/vfrQk5IPloGg1v9Rzbh2Eg3VGyM.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1339713,
+          "mediaType": "movie",
+          "title": "Obsession",
+          "year": 2026,
+          "posterPath": "/bRwnj8WEKBCvmfeUNOukJPwB43K.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1091,
+          "mediaType": "movie",
+          "title": "The Thing",
+          "year": 1982,
+          "posterPath": "/tzGY49kseSE9QAKk47uuDGwnSCu.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 14836,
+          "mediaType": "movie",
+          "title": "Coraline",
+          "year": 2009,
+          "posterPath": "/4jeFXQYytChdZYE9JYO7Un87IlW.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 805,
+          "mediaType": "movie",
+          "title": "Rosemary's Baby",
+          "year": 1968,
+          "posterPath": "/kKvQ0pyMnJweWVz2Pwbyeivq5Zk.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 49797,
+          "mediaType": "movie",
+          "title": "I Saw the Devil",
+          "year": 2010,
+          "posterPath": "/zp5NrmYp80axIGiEiYPmm1CW6uH.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1304313,
+          "mediaType": "movie",
+          "title": "Lee Cronin's The Mummy",
+          "year": 2026,
+          "posterPath": "/lTQoEczVEnkuxHFEGgWYfJB98tL.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 9552,
+          "mediaType": "movie",
+          "title": "The Exorcist",
+          "year": 1973,
+          "posterPath": "/5x0CeVHJI8tcDx8tUUwYHQSNILq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 396535,
+          "mediaType": "movie",
+          "title": "Train to Busan",
+          "year": 2016,
+          "posterPath": "/vNVFt6dtcqnI7hqa6LFBUibuFiw.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 44214,
+          "mediaType": "movie",
+          "title": "Black Swan",
+          "year": 2010,
+          "posterPath": "/viWheBd44bouiLCHgNMvahLThqx.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 578,
+          "mediaType": "movie",
+          "title": "Jaws",
+          "year": 1975,
+          "posterPath": "/lxM6kqilAdpdhqUl2biYp5frUxE.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 653,
+          "mediaType": "movie",
+          "title": "Nosferatu",
+          "year": 1922,
+          "posterPath": "/zv7J85D8CC9qYagAEhPM63CIG6j.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 940721,
+          "mediaType": "movie",
+          "title": "Godzilla Minus One",
+          "year": 2023,
+          "posterPath": "/2E2WTX0TJEflAged6kzErwqX1kt.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 419430,
+          "mediaType": "movie",
+          "title": "Get Out",
+          "year": 2017,
+          "posterPath": "/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1933,
+          "mediaType": "movie",
+          "title": "The Others",
+          "year": 2001,
+          "posterPath": "/p8g1vlTvpM6nr2hMMiZ1fUlKF0D.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 10331,
+          "mediaType": "movie",
+          "title": "Night of the Living Dead",
+          "year": 1968,
+          "posterPath": "/cnVAhFo8S8tVQL91RKmK53ZoXUD.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1062722,
+          "mediaType": "movie",
+          "title": "Frankenstein",
+          "year": 2025,
+          "posterPath": "/g4JtvGlQO7DByTI6frUobqvSL3R.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "comedy",
+      "slug": "comedy",
+      "title": "Comedy Hits",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 105,
+          "mediaType": "movie",
+          "title": "Back to the Future",
+          "year": 1985,
+          "posterPath": "/vN5B5WgYscRGcQpVhHl6p9DDTP0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 914,
+          "mediaType": "movie",
+          "title": "The Great Dictator",
+          "year": 1940,
+          "posterPath": "/nhMXB8GTdswYMCL9nepDZymJCOr.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 315162,
+          "mediaType": "movie",
+          "title": "Puss in Boots: The Last Wish",
+          "year": 2022,
+          "posterPath": "/kuf6dutpsT0vSVehic3EZIqkOBt.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 508965,
+          "mediaType": "movie",
+          "title": "Klaus",
+          "year": 2019,
+          "posterPath": "/q125RHUDgR4gjwh1QkfYuJLYkL.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1226863,
+          "mediaType": "movie",
+          "title": "The Super Mario Galaxy Movie",
+          "year": 2026,
+          "posterPath": "/eJGWx219ZcEMVQJhAgMiqo8tYY.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 872,
+          "mediaType": "movie",
+          "title": "Singin' in the Rain",
+          "year": 1952,
+          "posterPath": "/jDNkVrNtVeTdctYdUUgEHNl7VnM.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 935,
+          "mediaType": "movie",
+          "title": "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb",
+          "year": 1964,
+          "posterPath": "/gHm96BRW4GoI339rF1vYoYTB6Qe.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 862,
+          "mediaType": "movie",
+          "title": "Toy Story",
+          "year": 1995,
+          "posterPath": "/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 14160,
+          "mediaType": "movie",
+          "title": "Up",
+          "year": 2009,
+          "posterPath": "/mFvoEwSfLqbcWwFsDjQebn9bzFe.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 803796,
+          "mediaType": "movie",
+          "title": "KPop Demon Hunters",
+          "year": 2025,
+          "posterPath": "/zT7Lhw3BhJbMkRqm9Zlx2YGMsY0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 194,
+          "mediaType": "movie",
+          "title": "Amélie",
+          "year": 2001,
+          "posterPath": "/nSxDa3M9aMvGVLoItzWTepQ5h5d.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 585,
+          "mediaType": "movie",
+          "title": "Monsters, Inc.",
+          "year": 2001,
+          "posterPath": "/wFSpyMsp7H0ttERbxY7Trlv8xry.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 3034,
+          "mediaType": "movie",
+          "title": "Young Frankenstein",
+          "year": 1974,
+          "posterPath": "/3BvvVKPg9yucChlSvQtJxAbLmj9.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 2062,
+          "mediaType": "movie",
+          "title": "Ratatouille",
+          "year": 2007,
+          "posterPath": "/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 399174,
+          "mediaType": "movie",
+          "title": "Isle of Dogs",
+          "year": 2018,
+          "posterPath": "/4C7ZHv5LUPq7XzxC3nq8mBr77sP.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 10315,
+          "mediaType": "movie",
+          "title": "Fantastic Mr. Fox",
+          "year": 2009,
+          "posterPath": "/bOVr292mwn3jxr1e0NmUPM1rcjo.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 438695,
+          "mediaType": "movie",
+          "title": "Sing 2",
+          "year": 2021,
+          "posterPath": "/aWeKITRFbbwY8txG5uCj4rMCfSP.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 501929,
+          "mediaType": "movie",
+          "title": "The Mitchells vs. the Machines",
+          "year": 2021,
+          "posterPath": "/mI2Di7HmskQQ34kz0iau6J1vr70.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 10193,
+          "mediaType": "movie",
+          "title": "Toy Story 3",
+          "year": 2010,
+          "posterPath": "/AbbXspMOwdvwWZgVN0nabZq03Ec.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 762,
+          "mediaType": "movie",
+          "title": "Monty Python and the Holy Grail",
+          "year": 1975,
+          "posterPath": "/7nTkHjETdGMYK1phHwDbPsrzbYl.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "slug": "animation",
+      "title": "Animation",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 1007757,
+          "mediaType": "movie",
+          "title": "Swapped",
+          "year": 2026,
+          "posterPath": "/tHhxWxge06goXU6ZQH1hj7vK8Hd.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1311031,
+          "mediaType": "movie",
+          "title": "Demon Slayer: Kimetsu no Yaiba Infinity Castle",
+          "year": 2025,
+          "posterPath": "/fWVSwgjpT2D78VUh6X8UBd2rorW.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 129,
+          "mediaType": "movie",
+          "title": "Spirited Away",
+          "year": 2001,
+          "posterPath": "/jUo8cNmU400WtZiJss45HNXlQ2e.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 372058,
+          "mediaType": "movie",
+          "title": "Your Name.",
+          "year": 2016,
+          "posterPath": "/vfJFJPepRKapMd5G2ro7klIRysq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 12477,
+          "mediaType": "movie",
+          "title": "Grave of the Fireflies",
+          "year": 1988,
+          "posterPath": "/k9tv1rXZbOhH7eiCk378x61kNQ1.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 324857,
+          "mediaType": "movie",
+          "title": "Spider-Man: Into the Spider-Verse",
+          "year": 2018,
+          "posterPath": "/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 378064,
+          "mediaType": "movie",
+          "title": "A Silent Voice: The Movie",
+          "year": 2016,
+          "posterPath": "/tuFaWiqX0TXoWu7DGNcmX3UW7sT.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 4935,
+          "mediaType": "movie",
+          "title": "Howl's Moving Castle",
+          "year": 2004,
+          "posterPath": "/13kOl2v0nD2OLbVSHnHk8GUFEhO.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 569094,
+          "mediaType": "movie",
+          "title": "Spider-Man: Across the Spider-Verse",
+          "year": 2023,
+          "posterPath": "/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 128,
+          "mediaType": "movie",
+          "title": "Princess Mononoke",
+          "year": 1997,
+          "posterPath": "/cMYCDADoLKLbB83g4WnJegaZimC.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1184918,
+          "mediaType": "movie",
+          "title": "The Wild Robot",
+          "year": 2024,
+          "posterPath": "/wTnV3PCVW5O92JMrFvvrRcV39RU.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 10494,
+          "mediaType": "movie",
+          "title": "Perfect Blue",
+          "year": 1998,
+          "posterPath": "/6WTiOCfDPP8XV4jqfloiVWf7KHq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 18491,
+          "mediaType": "movie",
+          "title": "Neon Genesis Evangelion: The End of Evangelion",
+          "year": 1997,
+          "posterPath": "/j6G24dqI4WgUtChhWjfnI4lnmiK.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 8587,
+          "mediaType": "movie",
+          "title": "The Lion King",
+          "year": 1994,
+          "posterPath": "/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 635302,
+          "mediaType": "movie",
+          "title": "Demon Slayer -Kimetsu no Yaiba- The Movie: Mugen Train",
+          "year": 2020,
+          "posterPath": "/h8Rb9gBr48ODIwYUttZNYeMWeUU.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1084244,
+          "mediaType": "movie",
+          "title": "Toy Story 5",
+          "year": 2026,
+          "posterPath": "/sfQtVlIHljToOwYjhe21KPGzZWK.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 315162,
+          "mediaType": "movie",
+          "title": "Puss in Boots: The Last Wish",
+          "year": 2022,
+          "posterPath": "/kuf6dutpsT0vSVehic3EZIqkOBt.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 110420,
+          "mediaType": "movie",
+          "title": "Wolf Children",
+          "year": 2012,
+          "posterPath": "/vHMvBkr42Gh3OORcnmfCFfqJ1E.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 508965,
+          "mediaType": "movie",
+          "title": "Klaus",
+          "year": 2019,
+          "posterPath": "/q125RHUDgR4gjwh1QkfYuJLYkL.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 354912,
+          "mediaType": "movie",
+          "title": "Coco",
+          "year": 2017,
+          "posterPath": "/6Ryitt95xrO8KXuqRGm1fUuNwqF.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "documentaries",
+      "slug": "documentaries",
+      "title": "Documentaries",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 803,
+          "mediaType": "movie",
+          "title": "Night and Fog",
+          "year": 1956,
+          "posterPath": "/2iWYQia8enOai7QEO3TvenleD7r.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 14002,
+          "mediaType": "movie",
+          "title": "Baraka",
+          "year": 1992,
+          "posterPath": "/ldEuJQ4z7zEvL7iXraESWBUfQcz.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 58496,
+          "mediaType": "movie",
+          "title": "Senna",
+          "year": 2010,
+          "posterPath": "/nZbLCbRoP6iJq5sr8daHQzjnzFh.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 265297,
+          "mediaType": "movie",
+          "title": "The Salt of the Earth",
+          "year": 2014,
+          "posterPath": "/jRmQNj8NacAHJnzwfvFvglKSGB6.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 15584,
+          "mediaType": "movie",
+          "title": "Dear Zachary: A Letter to a Son About His Father",
+          "year": 2008,
+          "posterPath": "/yYVHGe7U55Ojx11y5A82phPpCHv.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 89708,
+          "mediaType": "movie",
+          "title": "Samsara",
+          "year": 2011,
+          "posterPath": "/qodkea4k0pNUmNTl5TJO2PdTqgW.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 31225,
+          "mediaType": "movie",
+          "title": "Paris Is Burning",
+          "year": 1991,
+          "posterPath": "/90rCWH41mj9hjHUEy2SOHfuAOl3.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 490003,
+          "mediaType": "movie",
+          "title": "Won't You Be My Neighbor?",
+          "year": 2018,
+          "posterPath": "/8qE8NZjiP2M884baH0VoLF828Vp.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 23128,
+          "mediaType": "movie",
+          "title": "The Cove",
+          "year": 2009,
+          "posterPath": "/nzYxqvA4bqVy2LYkPrlppumruJv.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 515042,
+          "mediaType": "movie",
+          "title": "Free Solo",
+          "year": 2018,
+          "posterPath": "/v4QfYZMACODlWul9doN9RxE99ag.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 682110,
+          "mediaType": "movie",
+          "title": "My Octopus Teacher",
+          "year": 2020,
+          "posterPath": "/hvTVZb7hBC8tZAGoEhH5eiMJu2B.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 549559,
+          "mediaType": "movie",
+          "title": "Apollo 11",
+          "year": 2019,
+          "posterPath": "/woLMRroHyoTGoXyxdEeBJEYBFtu.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 26317,
+          "mediaType": "movie",
+          "title": "Man with a Movie Camera",
+          "year": 1929,
+          "posterPath": "/vJgAdgJWX54v0oXfIvhwjlZnmgn.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 158999,
+          "mediaType": "movie",
+          "title": "Blackfish",
+          "year": 2013,
+          "posterPath": "/kCk4mDFE96Mn1AYfEcbxkIiw7ND.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 62320,
+          "mediaType": "movie",
+          "title": "Home",
+          "year": 2009,
+          "posterPath": "/2Ph0vzTiORSSlYjsXLFM1OZHkI8.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 191720,
+          "mediaType": "movie",
+          "title": "Jodorowsky's Dune",
+          "year": 2013,
+          "posterPath": "/maxjevZcGbfrp55XRk4gcZGeJVd.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 407806,
+          "mediaType": "movie",
+          "title": "13th",
+          "year": 2016,
+          "posterPath": "/tcKNWD6IFPPsvkpvyZ548naz0is.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 691179,
+          "mediaType": "movie",
+          "title": "Friends: The Reunion",
+          "year": 2021,
+          "posterPath": "/bT3c4TSOP8vBmMoXZRDPTII6eDa.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 543580,
+          "mediaType": "movie",
+          "title": "They Shall Not Grow Old",
+          "year": 2018,
+          "posterPath": "/yMGfJeTXUdIjOqjS0jJfjgYEuYC.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 293310,
+          "mediaType": "movie",
+          "title": "Citizenfour",
+          "year": 2014,
+          "posterPath": "/nOVhX69EAxtSKEEnr5UcSd5UVci.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "action-80s",
+      "slug": "action-80s",
+      "title": "80s Action",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 1891,
+          "mediaType": "movie",
+          "title": "The Empire Strikes Back",
+          "year": 1980,
+          "posterPath": "/nNAeTmF4CtdSgMDplXTDPOpYzsX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1892,
+          "mediaType": "movie",
+          "title": "Return of the Jedi",
+          "year": 1983,
+          "posterPath": "/jQYlydvHm3kUix1f8prMucrplhm.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 218,
+          "mediaType": "movie",
+          "title": "The Terminator",
+          "year": 1984,
+          "posterPath": "/qvktm0BHcnmDpul4Hz01GIazWPr.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 85,
+          "mediaType": "movie",
+          "title": "Raiders of the Lost Ark",
+          "year": 1981,
+          "posterPath": "/ceG9VzoRAVGwivFU403Wc3AHRys.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 111,
+          "mediaType": "movie",
+          "title": "Scarface",
+          "year": 1983,
+          "posterPath": "/iQ5ztdjvteGeboxtmRdXEChJOHh.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 562,
+          "mediaType": "movie",
+          "title": "Die Hard",
+          "year": 1988,
+          "posterPath": "/7Bjd8kfmDSOzpmhySpEhkUyK2oH.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 89,
+          "mediaType": "movie",
+          "title": "Indiana Jones and the Last Crusade",
+          "year": 1989,
+          "posterPath": "/sizg1AU8f8JDZX4QIgE4pjUMBvx.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 679,
+          "mediaType": "movie",
+          "title": "Aliens",
+          "year": 1986,
+          "posterPath": "/r1x5JGpyqZU8PYhbs4UcrO1Xb6x.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 87,
+          "mediaType": "movie",
+          "title": "Indiana Jones and the Temple of Doom",
+          "year": 1984,
+          "posterPath": "/gpdVNUaa4LhRMLfJOPj1AZdhAZ3.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 744,
+          "mediaType": "movie",
+          "title": "Top Gun",
+          "year": 1986,
+          "posterPath": "/xUuHj3CgmZQ9P2cMaqQs4J0d4Zc.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 106,
+          "mediaType": "movie",
+          "title": "Predator",
+          "year": 1987,
+          "posterPath": "/k3mW4qfJo6SKqe6laRyNGnbB9n5.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 268,
+          "mediaType": "movie",
+          "title": "Batman",
+          "year": 1989,
+          "posterPath": "/cij4dd21v2Rk2YtUQbV5kW69WB2.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1368,
+          "mediaType": "movie",
+          "title": "First Blood",
+          "year": 1982,
+          "posterPath": "/a9sa6ERZCpplbPEO7OMWE763CLD.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 5548,
+          "mediaType": "movie",
+          "title": "RoboCop",
+          "year": 1987,
+          "posterPath": "/hHtOgGb3NihlyRATHlKPaFApbrd.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 792,
+          "mediaType": "movie",
+          "title": "Platoon",
+          "year": 1986,
+          "posterPath": "/m3mmFkPQKvPZq5exmh0bDuXlD9T.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 941,
+          "mediaType": "movie",
+          "title": "Lethal Weapon",
+          "year": 1987,
+          "posterPath": "/6gt44oqb4nE8vflPElffeGwsHVl.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 149,
+          "mediaType": "movie",
+          "title": "Akira",
+          "year": 1988,
+          "posterPath": "/neZ0ykEsPqxamsX6o5QNUFILQrz.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 10515,
+          "mediaType": "movie",
+          "title": "Castle in the Sky",
+          "year": 1986,
+          "posterPath": "/41XxSsJc5OrulP0m7TrrUeO2hoz.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 90,
+          "mediaType": "movie",
+          "title": "Beverly Hills Cop",
+          "year": 1984,
+          "posterPath": "/eBJEvKkhQ0tUt1dBAcTEYW6kCle.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1369,
+          "mediaType": "movie",
+          "title": "Rambo: First Blood Part II",
+          "year": 1985,
+          "posterPath": "/fVwRtWqEPdsCH21BVDGqgkAQcff.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tv-scifi-fantasy",
+      "slug": "tv-scifi-fantasy",
+      "title": "Sci-Fi and Fantasy Series",
+      "type": "rule",
+      "items": [
+        {
+          "tmdbId": 246,
+          "mediaType": "tv",
+          "title": "Avatar: The Last Airbender",
+          "year": 2005,
+          "posterPath": "/yaGt4GIutpbXHsv48tWceWg6s56.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 94605,
+          "mediaType": "tv",
+          "title": "Arcane",
+          "year": 2021,
+          "posterPath": "/87C0wecB8bHb1PsrKBI4kJiEkgV.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 138502,
+          "mediaType": "tv",
+          "title": "X-Men '97",
+          "year": 2024,
+          "posterPath": "/2HKBc5UiFw8JrruHq8S1Y7TnlW0.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 92685,
+          "mediaType": "tv",
+          "title": "The Owl House",
+          "year": 2020,
+          "posterPath": "/cZLxKTslrf9gzRomVy8BhaYjg7n.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 60625,
+          "mediaType": "tv",
+          "title": "Rick and Morty",
+          "year": 2013,
+          "posterPath": "/owhkU6KRqdXoUQpjV8uyZGPtX58.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 31132,
+          "mediaType": "tv",
+          "title": "Regular Show",
+          "year": 2010,
+          "posterPath": "/mS5SLxMYcKfUxA0utBSR5MOAWWr.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 95557,
+          "mediaType": "tv",
+          "title": "INVINCIBLE",
+          "year": 2021,
+          "posterPath": "/4tblBrslcKSifMVZ3TmtT2ukMor.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 3498,
+          "mediaType": "tv",
+          "title": "Wizards of Waverly Place",
+          "year": 2007,
+          "posterPath": "/spVI8Zns4Ep30zzxcoO7f7nwfck.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 100,
+          "mediaType": "tv",
+          "title": "I Am Not an Animal",
+          "year": 2004,
+          "posterPath": "/zXhtWhYtlJVyyp5MdT7ggMJn5si.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 46896,
+          "mediaType": "tv",
+          "title": "The Originals",
+          "year": 2013,
+          "posterPath": "/keJOhJXGiLL54EW6QocbyvQGquA.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 61617,
+          "mediaType": "tv",
+          "title": "Over the Garden Wall",
+          "year": 2014,
+          "posterPath": "/m3lU8n7WxzMecxKZcqhq5y5ESy.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 126506,
+          "mediaType": "tv",
+          "title": "Smiling Friends",
+          "year": 2020,
+          "posterPath": "/q3CSxl3G06MBc73TpHWwBYYTPxL.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 94954,
+          "mediaType": "tv",
+          "title": "Hazbin Hotel",
+          "year": 2024,
+          "posterPath": "/aVYHMW8pdzJ9qG1OGRMKyGy9xor.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 12313,
+          "mediaType": "tv",
+          "title": "Shadow Hunter",
+          "year": 2005,
+          "posterPath": "/hOTaiR2qRDZtHgR2Kwz7RcAVqA6.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 66732,
+          "mediaType": "tv",
+          "title": "Stranger Things",
+          "year": 2016,
+          "posterPath": "/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 37606,
+          "mediaType": "tv",
+          "title": "The Amazing World of Gumball",
+          "year": 2011,
+          "posterPath": "/VYnnyA2hyxi3VUPgCA71mMtt69.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 6357,
+          "mediaType": "tv",
+          "title": "The Twilight Zone",
+          "year": 1959,
+          "posterPath": "/7uY4pCOxbEdv4M8jTE4uMPVoSIW.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 15260,
+          "mediaType": "tv",
+          "title": "Adventure Time",
+          "year": 2010,
+          "posterPath": "/qk3eQ8jW4opJ48gFWYUXWaMT4l.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 105248,
+          "mediaType": "tv",
+          "title": "Cyberpunk: Edgerunners",
+          "year": 2022,
+          "posterPath": "/v3JuB15WybKmxDeT1hWdK3j6eSJ.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 124364,
+          "mediaType": "tv",
+          "title": "FROM",
+          "year": 2022,
+          "posterPath": "/pRtJagIxpfODzzb0T0NAvZSzErC.jpg",
           "playback": {
             "type": "providers"
           }
