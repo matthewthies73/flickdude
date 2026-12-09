@@ -96,7 +96,14 @@ Local Worker secrets go in `worker/.dev.vars` (gitignored). The `.env` for the f
 - `bootstrap/`: `Bootstrap.tsx` (splash manager) and `prepareApp.ts` (placeholder 2 s wait). **Not wired into App.tsx yet.**
 - `theme/layout.ts`: `px()`, `SAFE_X`, `SAFE_Y`. `utils/imageUrl.ts`: `posterUrl`, `backdropUrl`.
 
-Worker (`worker/src`): `index.ts` (router, `GET /v1/title/(movie|tv)/<id>`) and `reshape.ts` (pure TMDB-to-contract mapping).
+Worker (`worker/src`): `index.ts` (router: `GET /v1/title/(movie|tv)/<id>`, `GET /v1/screens/<home|movies|series>?lanes=N&items=M`, alias
+`GET /v1/home`), `reshape.ts` (pure TMDB-to-contract mapping), `types.ts` (response contract, mirrors the app's `curation.ts`),
+`lanes.ts` (lane registry: WHAT a lane is: `id`, `type`, `limit`, `source`), `screens.ts` (placements: WHICH lanes a screen shows and
+their explicit `order`), `build.ts` (fetches live TMDB lanes, takes curated lanes from `data/curated.json`, drops a failed lane instead
+of failing the screen). Lane `type` (manual|rule|free, add more in `LaneType`) is separate from `source.kind` (`tmdb` live, `curated`
+bundled). Live lanes cost one TMDB request each (Workers allow ~50 subrequests per call), which is why Archive-matched lanes are built
+offline by `scripts/build-fallback.mjs` and copied into the Worker with `scripts/sync-curated.mjs`. Reorder lanes by editing `order`
+in `screens.ts` (gaps of 10; lowest first; `enabled: false` hides one).
 The response contract is `TitleDetails` in `reshape.ts`. **Change it together with `FlickDude/src/types/tmdb.ts`.**
 
 ## Data contracts
@@ -135,8 +142,7 @@ The response contract is `TitleDetails` in `reshape.ts`. **Change it together wi
 Done: navigation (Browse > Details), fallback home, Zod contracts, `px()` scaling, Worker title route (deployed), title details on screen.
 
 Next, in order: regenerate the 15-lane fallback home and review the report, cast row, provider
-buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, wire Bootstrap and the splash, `/v1/home` on
-the Worker replacing the bundled fallback, then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
+buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, wire Bootstrap and the splash, switch `getHome()` to the Worker's `/v1/home` (bundled fallback on error), then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
 
 Fallback home: `scripts/fallback-input.json` defines 15 lanes as **sources** (`manual`, `tmdb` = one list or discover request,
 `archive` = one collection search) with a `limit` (20 per TMDB lane, which is one request, so no paging; up to 40 for Archive lanes).

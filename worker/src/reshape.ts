@@ -27,7 +27,7 @@ export type TitleDetails = {
 const MAX_CAST = 8;
 
 // "2010-07-16" -> 2010. TMDB sends "" (not null) for unknown dates.
-function yearOf(date: unknown): number | null {
+export function yearOf(date: unknown): number | null {
   if (typeof date !== 'string' || date.length < 4) return null;
   const year = Number(date.slice(0, 4));
   return Number.isInteger(year) && year > 0 ? year : null;

@@ -19,7 +19,7 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 | Player (Internet Archive MP4) | planned |
 | Watchlist and settings (Zustand + MMKV) | planned |
 | Splash and bootstrap | built, not wired in yet |
-| `/v1/home` curation from the Worker | planned |
+| `/v1/screens/<home\|movies\|series>` curation from the Worker | built, deploy and wire the app |
 | Automated tests (plan written) | on hold |
 
 ## Architecture

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "fallback-2026-12-09",
-  "publishedAt": "2026-12-09T16:54:19.982Z",
+  "publishedAt": "2026-12-09T17:10:29.059Z",
   "lanes": [
     {
       "id": "free-classics",
@@ -205,17 +205,6 @@
           "playback": {
             "type": "archive",
             "id": "TheStranger_0"
-          }
-        },
-        {
-          "tmdbId": 20521,
-          "mediaType": "movie",
-          "title": "Reefer Madness: The Movie Musical",
-          "year": 2006,
-          "posterPath": "/38xnsPZiuIYMTsOXhtTIg1dUnRu.jpg",
-          "playback": {
-            "type": "archive",
-            "id": "reefer_madness1938"
           }
         },
         {
@@ -873,17 +862,6 @@
           }
         },
         {
-          "tmdbId": 89581,
-          "mediaType": "movie",
-          "title": "Child Bride",
-          "year": 1938,
-          "posterPath": "/6mPmvxBnDEwxbpEQQ23nkeYWR3h.jpg",
-          "playback": {
-            "type": "archive",
-            "id": "ChildBride"
-          }
-        },
-        {
           "tmdbId": 35139,
           "mediaType": "movie",
           "title": "Teenagers from Outer Space",
@@ -1013,6 +991,17 @@
           "playback": {
             "type": "archive",
             "id": "CC_1916_12_04_TheRink"
+          }
+        },
+        {
+          "tmdbId": 2929,
+          "mediaType": "movie",
+          "title": "Frankenstein",
+          "year": 1910,
+          "posterPath": "/xPzF7qW6FFZEzfsnsKqNOncxJNU.jpg",
+          "playback": {
+            "type": "archive",
+            "id": "FrankensteinfullMovie"
           }
         }
       ]
@@ -3312,16 +3301,6 @@
       "type": "rule",
       "items": [
         {
-          "tmdbId": 3498,
-          "mediaType": "tv",
-          "title": "Wizards of Waverly Place",
-          "year": 2007,
-          "posterPath": "/spVI8Zns4Ep30zzxcoO7f7nwfck.jpg",
-          "playback": {
-            "type": "providers"
-          }
-        },
-        {
           "tmdbId": 46896,
           "mediaType": "tv",
           "title": "The Originals",
@@ -3332,31 +3311,11 @@
           }
         },
         {
-          "tmdbId": 12313,
-          "mediaType": "tv",
-          "title": "Shadow Hunter",
-          "year": 2005,
-          "posterPath": "/hOTaiR2qRDZtHgR2Kwz7RcAVqA6.jpg",
-          "playback": {
-            "type": "providers"
-          }
-        },
-        {
           "tmdbId": 66732,
           "mediaType": "tv",
           "title": "Stranger Things",
           "year": 2016,
           "posterPath": "/uOOtwVbSr4QDjAGIifLDwpb2Pdl.jpg",
-          "playback": {
-            "type": "providers"
-          }
-        },
-        {
-          "tmdbId": 6357,
-          "mediaType": "tv",
-          "title": "The Twilight Zone",
-          "year": 1959,
-          "posterPath": "/7uY4pCOxbEdv4M8jTE4uMPVoSIW.jpg",
           "playback": {
             "type": "providers"
           }
@@ -3432,16 +3391,6 @@
           }
         },
         {
-          "tmdbId": 224372,
-          "mediaType": "tv",
-          "title": "A Knight of the Seven Kingdoms",
-          "year": 2026,
-          "posterPath": "/k8yARbD9iYn2nRX2HvsopfKDN2r.jpg",
-          "playback": {
-            "type": "providers"
-          }
-        },
-        {
           "tmdbId": 82856,
           "mediaType": "tv",
           "title": "The Mandalorian",
@@ -3452,31 +3401,11 @@
           }
         },
         {
-          "tmdbId": 106292,
-          "mediaType": "tv",
-          "title": "Julie and the Phantoms",
-          "year": 2020,
-          "posterPath": "/m6uNY62Rx6gpUkC7urCOrOTlaj2.jpg",
-          "playback": {
-            "type": "providers"
-          }
-        },
-        {
           "tmdbId": 95396,
           "mediaType": "tv",
           "title": "Severance",
           "year": 2022,
           "posterPath": "/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
-          "playback": {
-            "type": "providers"
-          }
-        },
-        {
-          "tmdbId": 655,
-          "mediaType": "tv",
-          "title": "Star Trek: The Next Generation",
-          "year": 1987,
-          "posterPath": "/vkLzXddgUKH5VcpnYiRzpJFrZhz.jpg",
           "playback": {
             "type": "providers"
           }
@@ -3507,6 +3436,66 @@
           "title": "Firefly",
           "year": 2002,
           "posterPath": "/vZcKsy4sGAvWMVqLluwYuoi11Kj.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 119051,
+          "mediaType": "tv",
+          "title": "Wednesday",
+          "year": 2022,
+          "posterPath": "/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 83867,
+          "mediaType": "tv",
+          "title": "Andor",
+          "year": 2022,
+          "posterPath": "/khZqmwHQicTYoS7Flreb9EddFZC.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 1622,
+          "mediaType": "tv",
+          "title": "Supernatural",
+          "year": 2005,
+          "posterPath": "/8iixmfGx5EIFPdpNvB2JvI3VIqX.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 18165,
+          "mediaType": "tv",
+          "title": "The Vampire Diaries",
+          "year": 2009,
+          "posterPath": "/aBkVgChtyyJaHyZh1gfd8DbzQon.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 42009,
+          "mediaType": "tv",
+          "title": "Black Mirror",
+          "year": 2011,
+          "posterPath": "/seN6rRfN0I6n8iDXjlSMk1QjNcq.jpg",
+          "playback": {
+            "type": "providers"
+          }
+        },
+        {
+          "tmdbId": 39351,
+          "mediaType": "tv",
+          "title": "Grimm",
+          "year": 2011,
+          "posterPath": "/iOptnt1QHi6bIHmOq6adnZTV0bU.jpg",
           "playback": {
             "type": "providers"
           }

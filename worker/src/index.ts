@@ -1,8 +1,16 @@
 // worker/src/index.ts
+import { buildScreen } from './build';
 import { reshape, type MediaType } from './reshape';
+import { isScreenId } from './screens';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const ONE_DAY = 86400;
+
+// Limits for /v1/screens/<name>. Values are clamped into range (not rejected), so
+// a client can't create endless cache variants by asking for odd numbers.
+const MAX_LANES = 20;
+const MAX_ITEMS = 50;
+const SCREEN_CACHE_SECONDS = 600;
 
 function json(body: unknown, status = 200, cacheSeconds = 0): Response {
   return new Response(JSON.stringify(body), {
@@ -51,9 +59,37 @@ async function handleTitle(mediaType: MediaType, id: number, env: Env): Promise<
   return json(reshape(mediaType, id, raw), 200, ONE_DAY);
 }
 
+// GET /v1/screens/<name> and the alias GET /v1/home
+const SCREEN_ROUTE = /^\/v1\/screens\/([a-z-]+)$/;
+
+// "?lanes=8" -> 8. Missing -> the fallback. Not a whole number -> null (400).
+function intParam(params: URLSearchParams, name: string, fallback: number, max: number): number | null {
+  const raw = params.get(name);
+  if (raw === null) return fallback;
+  if (!/^\d+$/.test(raw)) return null;
+  return Math.min(Math.max(Number(raw), 1), max);
+}
+
+async function handleScreen(name: string, params: URLSearchParams, env: Env): Promise<Response> {
+  if (!isScreenId(name)) return error(404, 'Unknown screen');
+
+  const lanes = intParam(params, 'lanes', MAX_LANES, MAX_LANES);
+  const items = intParam(params, 'items', MAX_ITEMS, MAX_ITEMS);
+  if (lanes === null || items === null) return error(400, 'lanes and items must be whole numbers');
+
+  try {
+    const screen = await buildScreen(name, { lanes, items }, env);
+    // Nothing built means every lane failed: let the app use its fallback.
+    if (screen.lanes.length === 0) return error(502, 'No lanes available');
+    return json(screen, 200, SCREEN_CACHE_SECONDS);
+  } catch {
+    return error(502, 'Could not build screen');
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const { pathname, searchParams } = new URL(request.url);
 
     if (request.method !== 'GET') return error(405, 'Method not allowed');
 
@@ -65,7 +101,10 @@ export default {
       return handleTitle(title[1] as MediaType, id, env);
     }
 
-    // Future routes slot in here: /v1/home, /v1/admin/...
+    const screenName = pathname === '/v1/home' ? 'home' : SCREEN_ROUTE.exec(pathname)?.[1];
+    if (screenName !== undefined) return handleScreen(screenName, searchParams, env);
+
+    // Future routes slot in here: /v1/admin/...
     return error(404, 'Not found');
   },
 } satisfies ExportedHandler<Env>;
