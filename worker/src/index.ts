@@ -1,4 +1,5 @@
 // worker/src/index.ts
+import { ARCHIVE_ID, pickStream } from './archive';
 import { buildScreen } from './build';
 import { reshape, type MediaType } from './reshape';
 import { isScreenId } from './screens';
@@ -93,6 +94,38 @@ async function handleScreen(name: string, params: URLSearchParams, env: Env): Pr
   }
 }
 
+// GET /v1/archive/<identifier>/stream
+const ARCHIVE_ROUTE = /^\/v1\/archive\/([^/]+)\/stream$/;
+
+async function handleArchiveStream(id: string): Promise<Response> {
+  if (!ARCHIVE_ID.test(id)) return error(400, 'Invalid archive id');
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+      cf: { cacheTtl: ONE_DAY, cacheEverything: true },
+    });
+  } catch {
+    return error(502, 'Upstream request failed');
+  }
+  if (!upstream.ok) return error(502, 'Upstream error');
+
+  let raw: unknown;
+  try {
+    raw = await upstream.json();
+  } catch {
+    return error(502, 'Upstream returned invalid JSON');
+  }
+
+  const stream = pickStream(id, raw);
+  // Archive answers 200 with an empty object for an unknown id.
+  if (!stream) return error(404, 'No playable video');
+  // Cached for an hour: servers move, so don't keep a stale fallback URL for long.
+  return json(stream, 200, 3600);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url);
@@ -109,6 +142,9 @@ export default {
 
     const screenName = pathname === '/v1/home' ? 'home' : SCREEN_ROUTE.exec(pathname)?.[1];
     if (screenName !== undefined) return handleScreen(screenName, searchParams, env);
+
+    const archive = ARCHIVE_ROUTE.exec(pathname);
+    if (archive) return handleArchiveStream(archive[1]!);
 
     // Future routes slot in here: /v1/admin/...
     return error(404, 'Not found');

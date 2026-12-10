@@ -17,6 +17,12 @@ type Props = {
   index: number;
   onPressItem?: (item: LaneItem) => void;
   onFocusItem?: (ref: RefObject<View | null>, laneIndex: number) => void;
+  /**
+   * Asked each time a card is built: should the first card of the first lane grab focus?
+   * A function, not a boolean, because cards are rebuilt after coming back from another
+   * screen and must see the answer as of NOW (a boolean would be stale).
+   */
+  preferInitialFocus?: (() => boolean) | undefined;
 };
 
 // TMDB movie and TV ids can collide (movie 1399 is not tv 1399),
@@ -25,7 +31,7 @@ const keyExtractor = (item: LaneItem) => `${item.mediaType}-${item.tmdbId}`;
 
 const Separator = () => <View style={{ width: GAP }} />;
 
-function ContentRowBase({ lane, index, onPressItem, onFocusItem }: Props) {
+function ContentRowBase({ lane, index, onPressItem, onFocusItem, preferInitialFocus }: Props) {
   // Cards only know their own ref; add which lane they're in before reporting up.
   const handleFocusItem = useCallback(
     (ref: RefObject<View | null>) => onFocusItem?.(ref, index),
@@ -33,8 +39,16 @@ function ContentRowBase({ lane, index, onPressItem, onFocusItem }: Props) {
   );
 
   const renderItem = useCallback<ListRenderItem<LaneItem>>(
-    ({ item }) => <PosterCard item={item} onPress={onPressItem} onFocusItem={handleFocusItem} />,
-    [onPressItem, handleFocusItem],
+    ({ item, index: cardIndex }) => (
+      <PosterCard
+        item={item}
+        onPress={onPressItem}
+        onFocusItem={handleFocusItem}
+        // The first card of the first lane takes focus when Browse opens.
+        hasTVPreferredFocus={index === 0 && cardIndex === 0 && (preferInitialFocus?.() ?? false)}
+      />
+    ),
+    [onPressItem, handleFocusItem, index, preferInitialFocus],
   );
 
   return (

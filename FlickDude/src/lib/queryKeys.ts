@@ -9,8 +9,7 @@ export const keys = {
   screen: (name: ScreenName, options: { lanes: number; items: number }) =>
     ['screen', name, options] as const,
   title: (mediaType: MediaType, id: number) => ['title', mediaType, id] as const,
+  archive: (archiveId: string) => ['archive', archiveId] as const,
   // Add these as you build the screens that need them:
-  // title: (id: number) => ['title', id] as const,
   // providers: (id: number, region: string) => ['providers', id, region] as const,
-  // archive: (identifier: string) => ['archive', identifier] as const,
 };

@@ -25,6 +25,10 @@ const laneKey = (lane: Lane) => lane.id;
 // The header may hide once the list has scrolled at least this far.
 const HEADER_HIDE_OFFSET = px(40);
 
+// When Browse comes back (e.g. from Details), try to put focus back on the last card at
+// these times (ms after it becomes active). Later tries only run if earlier ones failed.
+const RESTORE_FOCUS_DELAYS_MS = [50, 250, 600, 1200];
+
 // Space between the bottom of the logo and the first lane's title, so the logo
 // doesn't sit right on top of it.
 const HEADER_GAP = px(28);
@@ -46,6 +50,13 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
   //    (Scroll events alone miss the last "back at 0" event, leaving it hidden.)
   const [showHeader, setShowHeader] = useState(true);
   const focusedLaneRef = useRef(0);
+  // True once any card has taken focus since Browse last became active. Stops the
+  // focus-restore retries below.
+  const focusLandedRef = useRef(false);
+  // True once any card has EVER had focus. After that, the first card must not grab it
+  // again when cards are rebuilt (e.g. after returning from Details).
+  const everFocusedRef = useRef(false);
+  const preferInitialFocus = useCallback(() => !everFocusedRef.current, []);
 
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (event.nativeEvent.contentOffset.y < HEADER_HIDE_OFFSET) {
@@ -57,6 +68,8 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
 
   const handleFocusItem = useCallback((ref: RefObject<View | null>, laneIndex: number) => {
     lastFocusedRef.current = ref;
+    focusLandedRef.current = true;
+    everFocusedRef.current = true;
 
     if (laneIndex === focusedLaneRef.current) return; // moving within the same lane
     focusedLaneRef.current = laneIndex;
@@ -71,13 +84,25 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
   }, []);
 
   // Runs every time Browse becomes the active screen (including after Back).
+  //
+  // This fires when the back transition STARTS, while Details still covers the
+  // screen and traps focus, so a single focus() call is lost (the card ends up
+  // with no highlight). Retry a few times, with growing delays, until a card
+  // reports that it took focus.
   useFocusEffect(
     useCallback(() => {
-      // Wait one frame so the screen is back on top before moving focus.
-      const id = requestAnimationFrame(() => {
-        lastFocusedRef.current?.current?.focus();
-      });
-      return () => cancelAnimationFrame(id);
+      focusLandedRef.current = false;
+      const timers = RESTORE_FOCUS_DELAYS_MS.map((delay, i) =>
+        setTimeout(() => {
+          if (focusLandedRef.current) return;
+          const node = lastFocusedRef.current?.current;
+          if (__DEV__) {
+            console.log(`[browse] restore focus, try ${i + 1}: ${node ? 'focusing' : 'no card remembered'}`);
+          }
+          node?.focus();
+        }, delay),
+      );
+      return () => timers.forEach(clearTimeout);
     }, []),
   );
 
@@ -96,9 +121,15 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
 
   const renderLane = useCallback<ListRenderItem<Lane>>(
     ({ item, index }) => (
-      <ContentRow lane={item} index={index} onPressItem={handlePressItem} onFocusItem={handleFocusItem} />
+      <ContentRow
+        lane={item}
+        index={index}
+        onPressItem={handlePressItem}
+        onFocusItem={handleFocusItem}
+        preferInitialFocus={preferInitialFocus}
+      />
     ),
-    [handlePressItem, handleFocusItem],
+    [handlePressItem, handleFocusItem, preferInitialFocus],
   );
 
   if (isPending) {

@@ -14,6 +14,17 @@ target = "2.0"
 
 [needs]
 [wants]
+# Media playback (W3C media player): see Amazon's "Media Player Setup" page.
+[[wants.service]]
+id = "com.amazon.mediametrics.service"
+[[wants.service]]
+id = "com.amazon.mediabuffer.service"
+[[wants.service]]
+id = "com.amazon.mediatransform.service"
+[[wants.service]]
+id = "com.amazon.audio.stream"
+[[wants.service]]
+id = "com.amazon.audio.control"
 [[wants.module]]
 id = "/com.amazon.kepler.net.net_manager@INetManager"
 

@@ -14,9 +14,16 @@ type Props = {
   // "| undefined" because ContentRow passes its own optional props straight through.
   onPress?: ((item: LaneItem) => void) | undefined;
   onFocusItem?: ((ref: RefObject<View | null>) => void) | undefined;
+  // Only the very first card on Browse sets this: it gets focus when the screen opens.
+  // (Vega applies it on first mount only.)
+  hasTVPreferredFocus?: boolean | undefined;
 };
 
-function PosterCardBase({ item, onPress, onFocusItem }: Props) {
+function PosterCardBase({ item, onPress, onFocusItem, hasTVPreferredFocus }: Props) {
+  // Preferred focus is a one-time request. Once this card has had focus, switch it off
+  // (a memoized card never re-renders on its own, so the native side would otherwise
+  // keep re-applying it, e.g. when coming back from Details).
+  const [preferred, setPreferred] = useState(hasTVPreferredFocus ?? false);
   // Focus is local UI state. It never goes in Zustand or TanStack Query.
   const [focused, setFocused] = useState(false);
   const ref = useRef<View>(null);
@@ -37,9 +44,11 @@ function PosterCardBase({ item, onPress, onFocusItem }: Props) {
       ref={ref}
       testID={`poster-${item.mediaType}-${item.tmdbId}`}
       accessibilityRole="button"
+      hasTVPreferredFocus={preferred}
       aria-label={isFree ? `${item.title}, free to watch` : item.title}
       onFocus={() => {
         setFocused(true);
+        if (preferred) setPreferred(false);
         onFocusItem?.(ref);
       }}
       onBlur={() => setFocused(false)}

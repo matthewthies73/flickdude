@@ -29,6 +29,7 @@ Fire TV app (FlickDude/)                      Cloudflare Worker (worker/)       
 -----------------------                       ---------------------------             --------
 Browse  --useHome-->  GET /v1/screens/home    (bundled fallback JSON if that fails)
 Details --useTitleDetails--> GET /v1/title/:mediaType/:id --> TMDB (token lives here)
+Player  --useArchiveStream--> GET /v1/archive/:id/stream --> archive.org metadata (picks the MP4)
 Player  (planned) ------------------------------------------------------------------> archive.org
 ```
 
@@ -52,6 +53,7 @@ FlickDude/                 Vega app
     data/homeFallback.json generated, do not edit by hand
     features/browse/       BrowseScreen, ContentRow, PosterCard, useHome
     features/details/      DetailsScreen, tabs, CastCrewPanel, AlsoWatchedPanel, useTitleDetails
+    features/player/       PlayerScreen (Vega W3C media player), useArchiveStream
     lib/                   queryClient, queryKeys
     navigation/            RootNavigator, param types
     theme/                 layout.ts (px() scaling, safe area), colors.ts, fonts.ts

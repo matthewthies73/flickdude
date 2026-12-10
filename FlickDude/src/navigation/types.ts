@@ -9,17 +9,22 @@ import type { LaneItem } from '../types/curation';
 // tied to the Zod schema: rename one there and this breaks at compile time.
 export type DetailsParams = Pick<LaneItem, 'tmdbId' | 'mediaType' | 'title' | 'playback'>;
 
+// What the player needs: the title for the loading screen, and which Archive item to stream.
+export type PlayerParams = { title: string; archiveId: string };
+
 // One entry per screen: the screen name and its params.
 // `undefined` means the screen takes no params.
 // (A `type`, not an `interface`: React Navigation's generics need a type alias.)
 export type RootStackParamList = {
   Browse: undefined;
   Details: DetailsParams;
+  Player: PlayerParams;
 };
 
 // Props for each screen component: { navigation, route }.
 export type BrowseScreenProps = StackScreenProps<RootStackParamList, 'Browse'>;
 export type DetailsScreenProps = StackScreenProps<RootStackParamList, 'Details'>;
+export type PlayerScreenProps = StackScreenProps<RootStackParamList, 'Player'>;
 
 // For useNavigation() in components that aren't screens (e.g. a row deep in the tree).
 export type RootNavigation = StackNavigationProp<RootStackParamList>;

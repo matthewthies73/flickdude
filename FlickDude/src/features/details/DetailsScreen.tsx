@@ -98,9 +98,9 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
 
   const handlePlay = useCallback(() => {
     if (playback.type === 'archive') {
-      console.log('Play from Archive:', playback.id); // PlayerScreen comes later
+      navigation.navigate('Player', { title, archiveId: playback.id });
     }
-  }, [playback]);
+  }, [playback, navigation, title]);
 
   const handleBack = useCallback(() => navigation.goBack(), [navigation]);
   const toTop = useCallback(() => scrollTo(0), [scrollTo]);

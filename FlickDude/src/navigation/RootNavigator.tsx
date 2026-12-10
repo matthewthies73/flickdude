@@ -4,6 +4,7 @@ import { createStackNavigator } from '@amazon-devices/react-navigation__stack';
 import type { RootStackParamList } from './types';
 import { BrowseScreen } from '../features/browse/BrowseScreen';
 import { DetailsScreen } from '../features/details/DetailsScreen';
+import { PlayerScreen } from '../features/player/PlayerScreen';
 
 // Created once at module level, typed with the param list from step 2.
 const Stack = createStackNavigator<RootStackParamList>();
@@ -19,6 +20,7 @@ export function RootNavigator() {
     >
       <Stack.Screen name="Browse" component={BrowseScreen} />
       <Stack.Screen name="Details" component={DetailsScreen} />
+      <Stack.Screen name="Player" component={PlayerScreen} />
     </Stack.Navigator>
   );
 }
