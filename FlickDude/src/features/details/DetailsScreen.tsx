@@ -79,7 +79,6 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const scrollRef = useRef<ScrollView>(null);
   // Free titles open on Cast & Crew; others start on Where to watch.
   const [tab, setTab] = useState<TabId>(isFree ? 'cast' : 'where');
-  const whereTabRef = useRef<View>(null);
   const [scrolled, setScrolled] = useState(false);
 
   // Dim the backdrop and show the small pinned title while scrolled.
@@ -92,6 +91,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
     }).start();
   }, [scrolled, dim]);
 
+  const buttonsOpacity = dim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const scrollTo = useCallback((y: number) => {
     scrollRef.current?.scrollTo({ y, animated: true });
     setScrolled(y > 0);
@@ -144,11 +144,6 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   }, [mediaType, tmdbId]);
   const handleToggleList = useCallback(() => useWatchlist.getState().toggle(savedItem), [savedItem]);
 
-  const handleWhereToWatch = useCallback(() => {
-    // Scroll to the tab, then put focus on it (the button itself scrolls out of view).
-    showTab('where');
-    requestAnimationFrame(() => whereTabRef.current?.focus());
-  }, [showTab]);
   const toTop = useCallback(() => scrollTo(0), [scrollTo]);
 
   const openRecommendation = useCallback(
@@ -277,7 +272,9 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
 
           </View>
 
-          <View style={styles.buttons}>
+          {/* Fades out while the tabs are scrolled up (focus on a button scrolls back down and
+              brings it back, so they stay reachable with Up). */}
+          <Animated.View style={[styles.buttons, { opacity: buttonsOpacity }]}>
             {isFree && saved && (
               <>
                 <FocusableButton
@@ -307,25 +304,15 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
                 onPress={handlePlay}
               />
             )}
-            {!isFree && (
-              // Placeholder until provider lookup exists: gives non-free titles
-              // something focusable (the remote's Back key leaves the screen).
-              <FocusableButton
-                label="Where to watch"
-                variant="primary"
-                testID="details-providers"
-                hasTVPreferredFocus
-                onFocus={toTop}
-                onPress={handleWhereToWatch}
-              />
-            )}
             <FocusableButton
               label={inList ? 'In My List' : 'Add to My List'}
+              // Non-free titles have nothing else to press here, so this takes focus first.
+              {...(isFree ? {} : { variant: 'primary' as const, hasTVPreferredFocus: true })}
               testID="details-my-list"
               onFocus={toTop}
               onPress={handleToggleList}
             />
-          </View>
+          </Animated.View>
         </View>
 
         <View style={styles.tabRow}>
@@ -335,7 +322,6 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
               active={tab === 'where'}
               onFocus={() => showTab('where')}
               testID="details-tab-where"
-              tabRef={whereTabRef}
             />
           )}
           <DetailsTab
@@ -479,7 +465,7 @@ const styles = StyleSheet.create({
   buttons: {
     position: 'absolute',
     left: SAFE_X,
-    bottom: px(28),
+    bottom: px(100), // clear of the tab row's peek at the bottom of the screen
     flexDirection: 'row',
     gap: px(24),
   },
