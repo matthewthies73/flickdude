@@ -66,8 +66,11 @@ App (run in `FlickDude/`):
 | Task | Command |
 |---|---|
 | Type check | `npx tsc --noEmit` |
-| Lint | `npm run lint` |
+| Lint | `npm run lint` (covers `src` and `test` only, not `scripts/*.mjs`) |
 | Tests | `npm test` (jest; see the test gotcha below) |
+| One test file / one test by name | `npx jest test/Bootstrap.spec.tsx` / `npx jest -t "<name>"` |
+| Update snapshots | `npm run test:snapshot` |
+| Lint + test + release build | `npm run release` |
 | Metro | `npm start` |
 | Build | Vega Studio "Debug build and run", or `npm run build:debug` |
 | Regenerate fallback home | `node --env-file=.env scripts/build-fallback.mjs` (needs `.env` with `TMDB_TOKEN=`). `--only <lane-id>[,id]` rebuilds just those lanes; `--fresh` ignores the 24 h response cache in `.tmp/cache` |
@@ -77,6 +80,8 @@ Worker (run in `worker/`):
 | Task | Command |
 |---|---|
 | Dev server (port 8787) | `npm run dev` |
+| Tests (vitest, watch mode) | `npm test` |
+| One test file, run once | `npx vitest run test/reshape.spec.ts` |
 | Types after changing `.dev.vars` or bindings | `npx wrangler types` |
 | Production secret | `npx wrangler secret put TMDB_TOKEN` |
 | Deploy | `npx wrangler deploy` |
@@ -121,14 +126,18 @@ The response contract is `TitleDetails` in `reshape.ts`. **Change it together wi
 2. `index.js` must use the **named** import `import { App } from './src/App'`. A wrong import leaves the splash up, then an
    ANR ("AppNotResponding" in the `.acr`) because the root never renders. The `.acr` will not contain the JS error.
 3. **Jest only runs files under a `/test/` directory** (`testRegex` in `jest.config.json`), so `src/api/curation.test.ts`
-   is not picked up. Move it to `test/` or change the regex before relying on it.
+   is not picked up. Move it to `test/` or change the regex before relying on it. Jest maps
+   `@amazon-devices/react-native-kepler` to `test/__mocks__/react-native-kepler.js` and `~/…` to `src/…`; extend that mock
+   when a test touches new Kepler APIs.
 4. `worker/test/index.spec.ts` is the wizard's Hello World test and fails against the real router. Rewrite it when tests resume.
 5. The fallback script's auto-picked Archive ids ("archive AUTO (check it)") can be wrong: open `https://archive.org/details/<id>`.
 6. `amazon-devices/keplerscript-commonmodules` drags in an old `metro-react-native-babel-preset@0.76.9`. Keep
    `@react-native/babel-preset` in `babel.config.js`.
-9. Harmless log noise: `NativeEventEmitter ... addListener`, `InteractionManager deprecated`, `topPress`, `RCTSafeAreaView`,
+7. Harmless log noise: `NativeEventEmitter ... addListener`, `InteractionManager deprecated`, `topPress`, `RCTSafeAreaView`,
    Watchman recrawl warnings, `cp: ... assets/*` while there are no bundled assets.
-10. Add `*.acr` (Vega crash reports) to `.gitignore` if you copy one into the repo.
+8. Add `*.acr` (Vega crash reports) to `.gitignore` if you copy one into the repo.
+9. `postinstall` symlinks `node_modules/@amzn/react-native-kepler` to the `@amazon-devices` package. On a "cannot find
+   `@amzn/...`" error, rerun `npm install` first.
 
 ## Conventions
 
@@ -140,10 +149,12 @@ The response contract is `TitleDetails` in `reshape.ts`. **Change it together wi
 
 ## Status and roadmap
 
-Done: navigation (Browse > Details), fallback home, Zod contracts, `px()` scaling, Worker title route (deployed), title details on screen.
+Done: navigation (Browse > Details), fallback home, Zod contracts, `px()` scaling, Worker title route (deployed), title details on screen,
+Details cast & crew and similar-titles panels. Tests so far: app `test/App.spec.tsx`, `test/Bootstrap.spec.tsx` (with snapshots);
+Worker `reshape`, `routes`, `screens` specs.
 
-Next, in order: regenerate the 15-lane fallback home and review the report, cast row, provider
-buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, then tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
+Next, in order: regenerate the 15-lane fallback home and review the report, provider
+buttons (Watchmode), the player for Internet Archive titles, Zustand stores on MMKV, then the rest of the tests (U-/C-/E2E- plan in the "VegaTV App Test Plan" doc).
 
 Fallback home: `scripts/fallback-input.json` defines 15 lanes as **sources** (`manual`, `tmdb` = one list or discover request,
 `archive` = one collection search) with a `limit` (20 per TMDB lane, which is one request, so no paging; up to 40 for Archive lanes).
