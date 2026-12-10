@@ -25,6 +25,25 @@ export type Recommendation = {
   backdropPath: string;
 };
 
+// One place a title can be watched (a streaming service), with its logo.
+export type Provider = {
+  id: number;
+  name: string;
+  logoPath: string | null;
+};
+
+// Where to watch in one region, grouped the way people choose: with a subscription,
+// free (including with ads), to rent, to buy. Data from TMDB, which gets it from JustWatch.
+export type Providers = {
+  region: 'US';
+  /** TMDB's own page for this title's watch options (no deep links into other apps). */
+  link: string | null;
+  stream: Provider[];
+  free: Provider[];
+  rent: Provider[];
+  buy: Provider[];
+};
+
 export type TitleDetails = {
   schemaVersion: 1;
   tmdbId: number;
@@ -46,11 +65,14 @@ export type TitleDetails = {
   creators: string[];
   cast: CastMember[];
   recommendations: Recommendation[];
+  providers: Providers;
 };
 
 const MAX_CAST = 15; // the app shows 15: three columns of five
 const MAX_CREW = 4; // names per crew group
 const MAX_RECOMMENDATIONS = 8; // the app shows 8: four columns of two
+const REGION = 'US' as const;
+const MAX_PROVIDERS = 12; // per group
 const WRITER_JOBS = new Set(['Writer', 'Screenplay', 'Story', 'Teleplay']);
 
 // "2010-07-16" -> 2010. TMDB sends "" (not null) for unknown dates.
@@ -98,6 +120,37 @@ function logoOf(raw: any): Logo | null {
     : usable.filter(l => l.iso_639_1 == null);
   const best = [...pool].sort((a, b) => (b.vote_average ?? 0) - (a.vote_average ?? 0))[0];
   return best ? { path: best.file_path, aspectRatio: best.aspect_ratio } : null;
+}
+
+function providerGroup(...lists: unknown[]): Provider[] {
+  const seen = new Set<number>();
+  const out: (Provider & { priority: number })[] = [];
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    for (const p of list) {
+      const id = p?.provider_id;
+      const name = str(p?.provider_name);
+      if (!Number.isInteger(id) || id <= 0 || !name || seen.has(id)) continue;
+      seen.add(id);
+      out.push({ id, name, logoPath: str(p?.logo_path), priority: num(p?.display_priority) ?? 999 });
+    }
+  }
+  return out
+    .sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name))
+    .slice(0, MAX_PROVIDERS)
+    .map(({ priority: _priority, ...provider }) => provider);
+}
+
+function providersOf(raw: any): Providers {
+  const region = raw['watch/providers']?.results?.[REGION];
+  return {
+    region: REGION,
+    link: str(region?.link),
+    stream: providerGroup(region?.flatrate),
+    free: providerGroup(region?.free, region?.ads),
+    rent: providerGroup(region?.rent),
+    buy: providerGroup(region?.buy),
+  };
 }
 
 function recommendationsOf(mediaType: MediaType, raw: any): Recommendation[] {
@@ -169,5 +222,6 @@ export function reshape(
     creators: isMovie ? [] : names(Array.isArray(raw.created_by) ? raw.created_by : []),
     cast,
     recommendations: recommendationsOf(mediaType, raw),
+    providers: providersOf(raw),
   };
 }

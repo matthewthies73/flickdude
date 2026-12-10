@@ -7,6 +7,7 @@
 // the transport bar. We also handle loading, error and "ended".
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { useTVEventHandler } from '@amazon-devices/react-native-kepler';
 import { KeplerVideoView, VideoPlayer } from '@amazon-devices/react-native-w3cmedia';
 import type { PlayerScreenProps } from '../../navigation/types';
 import { FocusableButton } from '../../components/FocusableButton';
@@ -14,6 +15,7 @@ import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import { colors } from '../../theme/colors';
 import { useArchiveStream } from './hooks/useArchiveStream';
 import { PlayerControls } from './PlayerControls';
+import { useProgress } from '../../stores/progress';
 
 // The package's types leave `style` off KeplerVideoView's props, but Amazon's own
 // examples pass it (the component extends ViewProps). Widened here, in one place.
@@ -21,13 +23,18 @@ const VideoView = KeplerVideoView as React.ComponentType<
   React.ComponentProps<typeof KeplerVideoView> & ViewProps
 >;
 
-const SEEK_STEP_SECONDS = 30;
+const SEEK_STEP_SECONDS = 10;
 const HIDE_AFTER_MS = 5000;
+// While playing, save the position this often (it is also saved on pause and on exit).
+const SAVE_EVERY_MS = 30_000;
 
 type Phase = 'starting' | 'playing' | 'buffering' | 'failed';
 
 export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
-  const { title, archiveId } = route.params;
+  const { title, archiveId, item, startAt } = route.params;
+  // Refs: the player effect must not restart if these change identity.
+  const itemRef = useRef(item);
+  const startAtRef = useRef(startAt);
   const stream = useArchiveStream(archiveId);
 
   const [player, setPlayer] = useState<VideoPlayer | null>(null);
@@ -94,6 +101,17 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
     setDuration(0);
     setPaused(false);
     pausedRef.current = false;
+    let resumed = false;
+
+    // Remember where we are (ignored if barely started, forgotten if finished).
+    const save = () => {
+      try {
+        const d = video.duration;
+        useProgress.getState().record(itemRef.current, video.currentTime, Number.isFinite(d) ? d : 0);
+      } catch {
+        // the player may already be torn down
+      }
+    };
 
     const start = (src: string) => {
       video.src = src;
@@ -108,14 +126,27 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
     const onPause = () => {
       pausedRef.current = true;
       setPaused(true);
+      save();
     };
     const onTime = () => setPosition(video.currentTime);
     const onDuration = () => {
       const d = video.duration;
       if (Number.isFinite(d) && d > 0) setDuration(d);
     };
+    // Once the length is known, jump to the resume point (once).
+    const onMeta = () => {
+      onDuration();
+      const at = startAtRef.current;
+      if (at !== undefined && at > 0 && !resumed) {
+        resumed = true;
+        video.currentTime = at;
+      }
+    };
     const onWaiting = () => setPhase('buffering');
-    const onEnded = () => navigation.goBack();
+    const onEnded = () => {
+      useProgress.getState().clear(itemRef.current.mediaType, itemRef.current.tmdbId);
+      navigation.goBack();
+    };
     const onError = () => {
       // First failure: try the direct server URL once (the redirect can be the problem).
       if (fallbackUrl && !triedFallback.current) {
@@ -132,10 +163,18 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
     video.addEventListener('pause', onPause);
     video.addEventListener('timeupdate', onTime);
     video.addEventListener('durationchange', onDuration);
-    video.addEventListener('loadedmetadata', onDuration);
+    video.addEventListener('loadedmetadata', onMeta);
     video.addEventListener('waiting', onWaiting);
     video.addEventListener('ended', onEnded);
     video.addEventListener('error', onError);
+
+    const saveTimer = setInterval(() => {
+      try {
+        if (!video.paused) save();
+      } catch {
+        // not ready yet
+      }
+    }, SAVE_EVERY_MS);
 
     video
       .initialize() // Vega needs this before src / play
@@ -152,12 +191,14 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
 
     return () => {
       cancelled = true;
+      clearInterval(saveTimer);
+      save(); // before the player is released
       video.removeEventListener('playing', onPlaying);
       video.removeEventListener('play', onPlay);
       video.removeEventListener('pause', onPause);
       video.removeEventListener('timeupdate', onTime);
       video.removeEventListener('durationchange', onDuration);
-      video.removeEventListener('loadedmetadata', onDuration);
+      video.removeEventListener('loadedmetadata', onMeta);
       video.removeEventListener('waiting', onWaiting);
       video.removeEventListener('ended', onEnded);
       video.removeEventListener('error', onError);
@@ -174,43 +215,75 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
       setAttempt(n => n + 1);
     }
   }, [stream]);
-  const goBack = useCallback(() => navigation.goBack(), [navigation]);
 
-  // While the bar is hidden, the first press only brings it back.
+  // The actual transport actions. Both the on-screen buttons and the remote's media
+  // keys use them.
+  const doTogglePlay = useCallback(() => {
+    if (!player) return;
+    if (player.paused) {
+      player.play().catch(() => undefined);
+    } else {
+      player.pause();
+    }
+  }, [player]);
+
+  const doSeekBy = useCallback(
+    (seconds: number) => {
+      if (!player) return;
+      const end = duration > 0 ? duration : Number.MAX_SAFE_INTEGER;
+      player.currentTime = Math.min(Math.max(0, player.currentTime + seconds), end);
+      setPosition(player.currentTime);
+    },
+    [player, duration],
+  );
+
+  // On-screen buttons: while the bar is hidden, the first press only brings it back.
   const guarded = useCallback(
     (action: () => void) => {
-      if (!barVisible.current) {
-        revealBar();
-        return;
-      }
+      const wasVisible = barVisible.current;
       revealBar();
-      action();
+      if (wasVisible) action();
     },
     [revealBar],
   );
+  const togglePlay = useCallback(() => guarded(doTogglePlay), [guarded, doTogglePlay]);
+  const seekBy = useCallback((seconds: number) => guarded(() => doSeekBy(seconds)), [guarded, doSeekBy]);
 
-  const togglePlay = useCallback(() => {
-    guarded(() => {
-      if (!player) return;
-      if (player.paused) {
-        player.play().catch(() => undefined);
-      } else {
-        player.pause();
-      }
-    });
-  }, [guarded, player]);
-
-  const seekBy = useCallback(
-    (seconds: number) => {
-      guarded(() => {
-        if (!player) return;
-        const end = duration > 0 ? duration : Number.MAX_SAFE_INTEGER;
-        player.currentTime = Math.min(Math.max(0, player.currentTime + seconds), end);
-        setPosition(player.currentTime);
-      });
-    },
-    [guarded, player, duration],
-  );
+  // The remote's own Play/Pause, Rewind and Fast-forward keys. These act at once (even
+  // with the bar hidden) and also bring the bar back so you can see where you are.
+  // Only the key-down is used; holding a key repeats key-downs, which keeps seeking.
+  // (The D-pad and Back are not handled here: Vega keeps their default behavior.)
+  useTVEventHandler(event => {
+    if (!player || (event.eventKeyAction !== undefined && event.eventKeyAction !== 0)) return;
+    if (__DEV__) console.log(`[player] remote key: ${event.eventType} (action ${event.eventKeyAction})`);
+    // Event names vary by remote and OS build ('playpause', 'play_pause', 'playPause'...),
+    // so compare them lowercased with punctuation removed.
+    const type = String(event.eventType ?? '').toLowerCase().replace(/[^a-z]/g, '');
+    switch (type) {
+      case 'playpause':
+      case 'play':
+      case 'pause':
+      case 'mediaplaypause':
+      case 'mediaplay':
+      case 'mediapause':
+        revealBar();
+        doTogglePlay();
+        break;
+      case 'rewind':
+      case 'skipbackward':
+      case 'mediarewind':
+        revealBar();
+        doSeekBy(-SEEK_STEP_SECONDS);
+        break;
+      case 'forward':
+      case 'fastforward':
+      case 'skipforward':
+      case 'mediafastforward':
+        revealBar();
+        doSeekBy(SEEK_STEP_SECONDS);
+        break;
+    }
+  });
 
   // Failure: the stream lookup (no playable video, offline) or the player itself.
   const lookupFailed = stream.isError;
@@ -231,7 +304,6 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
             hasTVPreferredFocus
             onPress={retry}
           />
-          <FocusableButton label="Back" testID="player-back" onPress={goBack} />
         </View>
       </View>
     );
@@ -259,7 +331,6 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
           seekStep={SEEK_STEP_SECONDS}
           onTogglePlay={togglePlay}
           onSeekBy={seekBy}
-          onBack={goBack}
           onUse={revealBar}
         />
       )}

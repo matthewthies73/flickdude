@@ -15,6 +15,11 @@ export function logoUrl(path: string | null, size: LogoSize = 'w500'): string | 
   return path ? `${TMDB_IMAGE_BASE}${size}${path}` : null;
 }
 
+// Streaming-service logos (Netflix, Hulu...) are small square images.
+export function logoUrlForProvider(path: string | null): string | null {
+  return path ? `${TMDB_IMAGE_BASE}w92${path}` : null;
+}
+
 export function posterUrl(path: string | null, size: PosterSize = 'w342'): string | null {
   return path ? `${TMDB_IMAGE_BASE}${size}${path}` : null;
 }

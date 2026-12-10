@@ -3,7 +3,7 @@
 // at the bottom-left, and a tab row peeking in at the bottom. Focusing a tab
 // (or anything below it) scrolls the page up to show "Cast & Crew" or
 // "Others also watched".
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -19,14 +19,21 @@ import type { DetailsScreenProps } from '../../navigation/types';
 import { backdropUrl, logoUrl } from '../../utils/imageUrl';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import { colors } from '../../theme/colors';
+import type { LaneItem } from '../../types/curation';
 import type { Recommendation, TitleDetails } from '../../types/tmdb';
+import { useProgress } from '../../stores/progress';
+import { useWatchlist } from '../../stores/watchlist';
+import { resumeAt, titleKey } from '../../stores/rules';
+import { formatTime } from '../../utils/formatTime';
 import { useTitleDetails } from './hooks/useTitleDetails';
 import { FocusableButton } from '../../components/FocusableButton';
 import { DetailsTab, TAB_HEIGHT } from './DetailsTab';
 import { CastCrewPanel } from './CastCrewPanel';
 import { AlsoWatchedPanel } from './AlsoWatchedPanel';
+import { WhereToWatchPanel } from './WhereToWatchPanel';
+import { availabilityLine } from './availability';
 
-type TabId = 'cast' | 'also';
+type TabId = 'where' | 'cast' | 'also';
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 // How much of the tab row shows before the user scrolls.
@@ -70,7 +77,9 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const { data, isPending, isError, error } = useTitleDetails(mediaType, tmdbId);
 
   const scrollRef = useRef<ScrollView>(null);
-  const [tab, setTab] = useState<TabId>('cast');
+  // Free titles open on Cast & Crew; others start on Where to watch.
+  const [tab, setTab] = useState<TabId>(isFree ? 'cast' : 'where');
+  const whereTabRef = useRef<View>(null);
   const [scrolled, setScrolled] = useState(false);
 
   // Dim the backdrop and show the small pinned title while scrolled.
@@ -96,13 +105,50 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
     [scrollTo],
   );
 
-  const handlePlay = useCallback(() => {
-    if (playback.type === 'archive') {
-      navigation.navigate('Player', { title, archiveId: playback.id });
-    }
-  }, [playback, navigation, title]);
+  // This title as a poster card: what Continue Watching and My List save.
+  const savedItem = useMemo<LaneItem>(
+    () => ({
+      tmdbId,
+      mediaType,
+      title,
+      year: data?.year ?? null,
+      posterPath: data?.posterPath ?? null,
+      playback,
+    }),
+    [tmdbId, mediaType, title, playback, data?.year, data?.posterPath],
+  );
 
-  const handleBack = useCallback(() => navigation.goBack(), [navigation]);
+  const key = titleKey(mediaType, tmdbId);
+  const saved = useProgress(s => s.entries[key]);
+  const inList = useWatchlist(s => s.items.some(i => titleKey(i.mediaType, i.tmdbId) === key));
+
+  const startPlayback = useCallback(
+    (startAt: number) => {
+      if (playback.type === 'archive') {
+        navigation.navigate('Player', { title, archiveId: playback.id, item: savedItem, startAt });
+      }
+    },
+    [playback, navigation, title, savedItem],
+  );
+  const handlePlay = useCallback(() => startPlayback(0), [startPlayback]);
+  const handleResume = useCallback(() => {
+    if (saved) startPlayback(resumeAt(saved.positionSec));
+  }, [saved, startPlayback]);
+  const handleStartOver = useCallback(() => {
+    useProgress.getState().clear(mediaType, tmdbId); // so "Resume" doesn't linger
+    startPlayback(0);
+  }, [mediaType, tmdbId, startPlayback]);
+  // Reset progress without playing: the title leaves Continue Watching, and focus falls to "Play".
+  const handleResetProgress = useCallback(() => {
+    useProgress.getState().clear(mediaType, tmdbId);
+  }, [mediaType, tmdbId]);
+  const handleToggleList = useCallback(() => useWatchlist.getState().toggle(savedItem), [savedItem]);
+
+  const handleWhereToWatch = useCallback(() => {
+    // Scroll to the tab, then put focus on it (the button itself scrolls out of view).
+    showTab('where');
+    requestAnimationFrame(() => whereTabRef.current?.focus());
+  }, [showTab]);
   const toTop = useCallback(() => scrollTo(0), [scrollTo]);
 
   const openRecommendation = useCallback(
@@ -200,6 +246,12 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
             {isPending && <ActivityIndicator size="small" color={colors.textDim} />}
           </View>
 
+          {!isFree && data && (
+            <Text style={styles.availability} numberOfLines={1} testID="details-availability">
+              {availabilityLine(data.providers)}
+            </Text>
+          )}
+
           {data && data.overview !== '' && (
             <Text style={styles.overview} numberOfLines={4} testID="details-overview">
               {data.overview}
@@ -226,7 +278,26 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
           </View>
 
           <View style={styles.buttons}>
-            {isFree && (
+            {isFree && saved && (
+              <>
+                <FocusableButton
+                  label={`Resume ${formatTime(resumeAt(saved.positionSec))}`}
+                  variant="primary"
+                  testID="details-resume"
+                  hasTVPreferredFocus
+                  onFocus={toTop}
+                  onPress={handleResume}
+                />
+                <FocusableButton label="Start over" testID="details-start-over" onFocus={toTop} onPress={handleStartOver} />
+                <FocusableButton
+                  label="Remove from Continue Watching"
+                  testID="details-reset-progress"
+                  onFocus={toTop}
+                  onPress={handleResetProgress}
+                />
+              </>
+            )}
+            {isFree && !saved && (
               <FocusableButton
                 label="Play"
                 variant="primary"
@@ -236,17 +307,37 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
                 onPress={handlePlay}
               />
             )}
+            {!isFree && (
+              // Placeholder until provider lookup exists: gives non-free titles
+              // something focusable (the remote's Back key leaves the screen).
+              <FocusableButton
+                label="Where to watch"
+                variant="primary"
+                testID="details-providers"
+                hasTVPreferredFocus
+                onFocus={toTop}
+                onPress={handleWhereToWatch}
+              />
+            )}
             <FocusableButton
-              label="Back"
-              testID="details-back"
-              hasTVPreferredFocus={!isFree}
+              label={inList ? 'In My List' : 'Add to My List'}
+              testID="details-my-list"
               onFocus={toTop}
-              onPress={handleBack}
+              onPress={handleToggleList}
             />
           </View>
         </View>
 
         <View style={styles.tabRow}>
+          {!isFree && (
+            <DetailsTab
+              label="WHERE TO WATCH"
+              active={tab === 'where'}
+              onFocus={() => showTab('where')}
+              testID="details-tab-where"
+              tabRef={whereTabRef}
+            />
+          )}
           <DetailsTab
             label="CAST & CREW"
             active={tab === 'cast'}
@@ -262,6 +353,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
         </View>
 
         <View style={styles.panel}>
+          {tab === 'where' && !isFree && data && <WhereToWatchPanel providers={data.providers} />}
           {tab === 'cast' && data && <CastCrewPanel details={data} />}
           {tab === 'also' && data && (
             <AlsoWatchedPanel items={data.recommendations} onOpen={openRecommendation} />
@@ -350,6 +442,12 @@ const styles = StyleSheet.create({
   meta: {
     color: colors.text,
     fontSize: px(24),
+  },
+  availability: {
+    color: colors.accent,
+    fontSize: px(26),
+    fontWeight: '700',
+    marginBottom: px(12),
   },
   overview: {
     color: colors.text,

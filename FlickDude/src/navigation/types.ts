@@ -9,8 +9,16 @@ import type { LaneItem } from '../types/curation';
 // tied to the Zod schema: rename one there and this breaks at compile time.
 export type DetailsParams = Pick<LaneItem, 'tmdbId' | 'mediaType' | 'title' | 'playback'>;
 
-// What the player needs: the title for the loading screen, and which Archive item to stream.
-export type PlayerParams = { title: string; archiveId: string };
+// What the player needs: the title for the loading screen, which Archive item to stream,
+// and what to save the playback position under.
+export type PlayerParams = {
+  title: string;
+  archiveId: string;
+  /** The title as a poster card: saved with the playback position for "Continue Watching". */
+  item: LaneItem;
+  /** Seconds to start from (Resume). Missing or 0 means from the beginning. */
+  startAt?: number | undefined;
+};
 
 // One entry per screen: the screen name and its params.
 // `undefined` means the screen takes no params.

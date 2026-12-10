@@ -1,5 +1,6 @@
 // src/features/player/PlayerControls.tsx
-// Our own transport bar: progress, times and four buttons. (The player's built-in
+// Our own transport bar: progress, times and three buttons (no Back button: the
+// remote's Back key leaves the player). (The player's built-in
 // controls trapped focus on their speed menu, and Amazon expects VideoPlayer apps
 // to supply their own anyway.)
 //
@@ -10,16 +11,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import { FocusableButton } from '../../components/FocusableButton';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import { colors } from '../../theme/colors';
-
-// 3725 -> "1:02:05", 125 -> "2:05"
-export function formatTime(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const two = (n: number) => String(n).padStart(2, '0');
-  return h > 0 ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
-}
+import { formatTime } from '../../utils/formatTime';
 
 type Props = {
   opacity: Animated.Value;
@@ -29,7 +21,6 @@ type Props = {
   seekStep: number; // seconds
   onTogglePlay: () => void;
   onSeekBy: (seconds: number) => void;
-  onBack: () => void;
   /** Any focus change or press: the screen uses it to show the bar and restart its hide timer. */
   onUse: () => void;
 };
@@ -42,7 +33,6 @@ export function PlayerControls({
   seekStep,
   onTogglePlay,
   onSeekBy,
-  onBack,
   onUse,
 }: Props) {
   const fraction = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
@@ -58,7 +48,6 @@ export function PlayerControls({
       </View>
 
       <View style={styles.buttons}>
-        <FocusableButton label="Back" testID="player-back" onFocus={onUse} onPress={onBack} />
         <FocusableButton
           label={`-${seekStep}s`}
           testID="player-rewind"

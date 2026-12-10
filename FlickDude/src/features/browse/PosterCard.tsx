@@ -1,5 +1,5 @@
 // src/features/browse/PosterCard.tsx
-import React, { memo, RefObject, useRef, useState } from 'react';
+import React, { memo, RefObject, useCallback, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LaneItem } from '../../types/curation';
 import { posterUrl } from '../../utils/imageUrl';
@@ -13,13 +13,18 @@ type Props = {
   item: LaneItem;
   // "| undefined" because ContentRow passes its own optional props straight through.
   onPress?: ((item: LaneItem) => void) | undefined;
-  onFocusItem?: ((ref: RefObject<View | null>) => void) | undefined;
+  onFocusItem?: ((ref: RefObject<View | null>, item: LaneItem) => void) | undefined;
+  // Tells the screen when this card is on screen (node) or gone (null).
+  registerCard?: ((item: LaneItem, node: View | null) => void) | undefined;
   // Only the very first card on Browse sets this: it gets focus when the screen opens.
   // (Vega applies it on first mount only.)
   hasTVPreferredFocus?: boolean | undefined;
+  // Lets the screen keep a handle on this card (used for the first card, as a fallback
+  // focus target when the card you left no longer exists).
+  cardRef?: { current: View | null } | undefined;
 };
 
-function PosterCardBase({ item, onPress, onFocusItem, hasTVPreferredFocus }: Props) {
+function PosterCardBase({ item, onPress, onFocusItem, hasTVPreferredFocus, cardRef, registerCard }: Props) {
   // Preferred focus is a one-time request. Once this card has had focus, switch it off
   // (a memoized card never re-renders on its own, so the native side would otherwise
   // keep re-applying it, e.g. when coming back from Details).
@@ -27,6 +32,15 @@ function PosterCardBase({ item, onPress, onFocusItem, hasTVPreferredFocus }: Pro
   // Focus is local UI state. It never goes in Zustand or TanStack Query.
   const [focused, setFocused] = useState(false);
   const ref = useRef<View>(null);
+  // Both our own ref and the screen's (if given) point at this card.
+  const setRefs = useCallback(
+    (node: View | null) => {
+      ref.current = node;
+      if (cardRef) cardRef.current = node;
+      registerCard?.(item, node);
+    },
+    [cardRef, registerCard, item],
+  );
 
   const uri = posterUrl(item.posterPath);
   const isFree = item.playback.type === 'archive';
@@ -41,7 +55,7 @@ function PosterCardBase({ item, onPress, onFocusItem, hasTVPreferredFocus }: Pro
 
   return (
     <Pressable accessibilityHint="button"
-      ref={ref}
+      ref={setRefs}
       testID={`poster-${item.mediaType}-${item.tmdbId}`}
       accessibilityRole="button"
       hasTVPreferredFocus={preferred}
@@ -49,7 +63,7 @@ function PosterCardBase({ item, onPress, onFocusItem, hasTVPreferredFocus }: Pro
       onFocus={() => {
         setFocused(true);
         if (preferred) setPreferred(false);
-        onFocusItem?.(ref);
+        onFocusItem?.(ref, item);
       }}
       onBlur={() => setFocused(false)}
       onPress={handlePress}

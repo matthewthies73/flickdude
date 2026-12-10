@@ -32,6 +32,23 @@ export const RecommendationSchema = z.object({
   backdropPath: requiredImagePath,
 });
 
+// One streaming service (or store) that has the title, with its logo.
+export const ProviderSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1),
+  logoPath: z.string().startsWith('/').nullable(),
+});
+
+// Where to watch (US), grouped: subscription, free, rent, buy. Data via TMDB/JustWatch.
+export const ProvidersSchema = z.object({
+  region: z.literal('US'),
+  link: z.string().nullable(),
+  stream: z.array(ProviderSchema),
+  free: z.array(ProviderSchema),
+  rent: z.array(ProviderSchema),
+  buy: z.array(ProviderSchema),
+});
+
 export const TitleDetailsSchema = z.object({
   schemaVersion: z.literal(1),
   tmdbId: z.number().int().positive(),
@@ -53,10 +70,13 @@ export const TitleDetailsSchema = z.object({
   creators: z.array(z.string()).default([]), // TV: "Created by"
   cast: z.array(CastMemberSchema),
   recommendations: z.array(RecommendationSchema).default([]),
+  providers: ProvidersSchema.default({ region: 'US', link: null, stream: [], free: [], rent: [], buy: [] }),
 });
 
 export type CastMember = z.infer<typeof CastMemberSchema>;
 export type Logo = z.infer<typeof LogoSchema>;
+export type Provider = z.infer<typeof ProviderSchema>;
+export type Providers = z.infer<typeof ProvidersSchema>;
 export type Recommendation = z.infer<typeof RecommendationSchema>;
 export type TitleDetails = z.infer<typeof TitleDetailsSchema>;
 

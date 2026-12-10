@@ -23,6 +23,7 @@
     "@amazon-devices/react-native-kepler": "~4.0.0",
     "@amazon-devices/react-native-safe-area-context": "~8.0.9000000000",
     "@amazon-devices/react-native-screens": "~3.0.0",
+    "@amazon-devices/react-native-mmkv": "1.0.11-rn-83",
     "@amazon-devices/react-native-w3cmedia": "2.3.4-rn-83",
     "@amazon-devices/react-navigation__bottom-tabs": "~8.0.0",
     "@amazon-devices/react-navigation__core": "~8.0.0",
@@ -38,7 +39,8 @@
     "@tanstack/react-query": "^5.108.6",
     "react": "19.2.0",
     "react-native": "0.83.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.0.0"
   },
   "engines": {
     "node": ">=20"

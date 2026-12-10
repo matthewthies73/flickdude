@@ -73,6 +73,39 @@ describe('reshape movie details', () => {
   });
 });
 
+describe('reshape providers', () => {
+  const withProviders = (us: unknown) => reshape('movie', 1, { 'watch/providers': { results: { US: us, GB: { flatrate: [{ provider_id: 9, provider_name: 'UK Only' }] } } } });
+
+  it('groups US providers, sorts by priority, merges free + ads without duplicates', () => {
+    const d = withProviders({
+      link: 'https://www.themoviedb.org/movie/1/watch?locale=US',
+      flatrate: [
+        { provider_id: 8, provider_name: 'Netflix', logo_path: '/n.jpg', display_priority: 3 },
+        { provider_id: 15, provider_name: 'Hulu', logo_path: '/h.jpg', display_priority: 1 },
+      ],
+      free: [{ provider_id: 300, provider_name: 'Pluto TV', logo_path: '/p.jpg', display_priority: 5 }],
+      ads: [
+        { provider_id: 300, provider_name: 'Pluto TV', logo_path: '/p.jpg', display_priority: 5 },
+        { provider_id: 73, provider_name: 'Tubi TV', logo_path: null, display_priority: 4 },
+      ],
+      rent: [{ provider_id: 2, provider_name: 'Apple TV', logo_path: '/a.jpg', display_priority: 2 }],
+    }).providers;
+    expect(d.region).toBe('US');
+    expect(d.link).toBe('https://www.themoviedb.org/movie/1/watch?locale=US');
+    expect(d.stream.map(p => p.name)).toEqual(['Hulu', 'Netflix']);
+    expect(d.free.map(p => p.name)).toEqual(['Tubi TV', 'Pluto TV']);
+    expect(d.free[0]).toEqual({ id: 73, name: 'Tubi TV', logoPath: null });
+    expect(d.rent.map(p => p.name)).toEqual(['Apple TV']);
+    expect(d.buy).toEqual([]);
+  });
+
+  it('ignores other regions and junk; empty when there is nothing', () => {
+    expect(reshape('movie', 1, {}).providers).toEqual({ region: 'US', link: null, stream: [], free: [], rent: [], buy: [] });
+    const d = withProviders({ flatrate: [{ provider_id: 0, provider_name: 'Bad' }, { provider_id: 5 }, null] }).providers;
+    expect(d.stream).toEqual([]); // and the GB-only provider never leaks in
+  });
+});
+
 describe('reshape tv details', () => {
   it('uses content_ratings and created_by', () => {
     const d = reshape('tv', 5, {

@@ -19,7 +19,8 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 | Fallback home (15 lanes, 20-40 items each) | built, review the report |
 | Provider buttons (Watchmode) | planned |
 | Player (Internet Archive MP4) | planned |
-| Watchlist and settings (Zustand + MMKV) | planned |
+| Continue Watching, Resume, My List (Zustand + MMKV) | built, untested on device |
+| Settings | planned |
 | Automated tests (plan written) | started: app App/Bootstrap specs, Worker reshape/routes/screens specs |
 
 ## Architecture
@@ -28,13 +29,13 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 Fire TV app (FlickDude/)                      Cloudflare Worker (worker/)             External
 -----------------------                       ---------------------------             --------
 Browse  --useHome-->  GET /v1/screens/home    (bundled fallback JSON if that fails)
-Details --useTitleDetails--> GET /v1/title/:mediaType/:id --> TMDB (token lives here)
+Details --useTitleDetails--> GET /v1/title/:mediaType/:id --> TMDB (token lives here; also returns US watch providers)
 Player  --useArchiveStream--> GET /v1/archive/:id/stream --> archive.org metadata (picks the MP4)
 Player  (planned) ------------------------------------------------------------------> archive.org
 ```
 
 - **App:** React Native 0.83 for Vega, TypeScript, TanStack Query v5 for server data, Zod 4 for every external payload,
-  Zustand (planned) for user data. Focus state and the player stay local to components.
+  Zustand (persisted to MMKV) for user data. Focus state and the player stay local to components.
 - **Worker:** holds the TMDB token, validates input, reshapes TMDB's response into a small contract and edge-caches it for a day.
 - **Rule:** the app bundle never contains an API key.
 

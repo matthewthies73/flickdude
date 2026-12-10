@@ -35,7 +35,7 @@ async function handleTitle(mediaType: MediaType, id: number, env: Env): Promise<
   const extras = mediaType === 'movie' ? 'release_dates' : 'content_ratings';
   const url =
     `${TMDB_BASE}/${mediaType}/${id}` +
-    `?append_to_response=credits,images,recommendations,${extras}` +
+    `?append_to_response=credits,images,recommendations,watch/providers,${extras}` +
     `&include_image_language=en,null&language=en-US`;
 
   let upstream: Response;

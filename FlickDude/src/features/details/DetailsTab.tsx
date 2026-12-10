@@ -2,7 +2,7 @@
 // One tab label in the row under the hero: "CAST & CREW", "OTHERS ALSO WATCHED".
 // White underline = the active tab. Accent color = the focused tab.
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, type View } from 'react-native';
 import { px } from '../../theme/layout';
 import { colors } from '../../theme/colors';
 
@@ -11,12 +11,15 @@ type Props = {
   active: boolean;
   onFocus: () => void;
   testID?: string;
+  /** So the screen can move focus here (e.g. from the "Where to watch" button). */
+  tabRef?: React.Ref<View> | undefined;
 };
 
-export function DetailsTab({ label, active, onFocus, testID }: Props) {
+export function DetailsTab({ label, active, onFocus, testID, tabRef }: Props) {
   const [focused, setFocused] = useState(false);
   return (
     <Pressable
+      ref={tabRef}
       testID={testID}
       accessibilityRole="tab"
       aria-label={label}

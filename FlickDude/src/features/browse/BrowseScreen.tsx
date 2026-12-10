@@ -1,5 +1,5 @@
 // src/features/browse/BrowseScreen.tsx
-import React, { RefObject, useCallback, useRef, useState } from 'react';
+import React, { RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -13,7 +13,9 @@ import {
 import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
 import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
+import { useLocalLanes } from './hooks/useLocalLanes';
 import { ContentRow } from './ContentRow';
+import { fallbackCandidates, type FocusInfo } from './focusRestore';
 import { BrandHeader, HEADER_BOTTOM } from '../../components/BrandHeader';
 import { FocusableButton } from '../../components/FocusableButton';
 import type { BrowseScreenProps } from '../../navigation/types';
@@ -24,6 +26,11 @@ const laneKey = (lane: Lane) => lane.id;
 
 // The header may hide once the list has scrolled at least this far.
 const HEADER_HIDE_OFFSET = px(40);
+// A lane's card row must sit at least this far below the top of the screen so its title
+// (about px(40) tall, plus margin) shows above it.
+const TITLE_ROOM = px(90);
+// Wait for the focus scroll to settle before measuring where the card ended up.
+const NUDGE_DELAY_MS = 175; // changed from 300
 
 // When Browse comes back (e.g. from Details), try to put focus back on the last card at
 // these times (ms after it becomes active). Later tries only run if earlier ones failed.
@@ -38,6 +45,12 @@ const ListHeader = () => <View style={styles.listHeader} />;
 
 export function BrowseScreen({ navigation }: BrowseScreenProps) {
   const { data, isPending, isError, error, refetch } = useHome();
+  // Device-local lanes (Continue Watching, My List) go ahead of the server's lanes.
+  const localLanes = useLocalLanes();
+  const serverLanes = data?.lanes;
+  const lanes = useMemo(() => [...localLanes, ...(serverLanes ?? [])], [localLanes, serverLanes]);
+  const lanesRef = useRef(lanes); // for the focus-restore timers, which outlive a render
+  lanesRef.current = lanes;
   // A ref, not state: remembering focus must not re-render the screen.
   const lastFocusedRef = useRef<RefObject<View | null> | null>(null);
   const listRef = useRef<FlatList<Lane>>(null);
@@ -57,8 +70,22 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
   // again when cards are rebuilt (e.g. after returning from Details).
   const everFocusedRef = useRef(false);
   const preferInitialFocus = useCallback(() => !everFocusedRef.current, []);
+  // The first card of the first lane: where focus goes if the card you left is gone
+  // (e.g. you removed the only title from My List, so its lane disappeared).
+  const firstCardRef = useRef<View | null>(null);
+  // What we know about the card that last had focus, and every card currently mounted
+  // (by lane + card key), so focus can go to its nearest neighbour if it is removed.
+  const lastFocusInfoRef = useRef<FocusInfo | null>(null);
+  const mountedCardsRef = useRef(new Map<string, View>());
+  const registerCard = useCallback((laneId: string, itemKey: string, node: View | null) => {
+    const key = `${laneId}|${itemKey}`;
+    if (node) mountedCardsRef.current.set(key, node);
+    else mountedCardsRef.current.delete(key);
+  }, []);
 
+  const scrollYRef = useRef(0);
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollYRef.current = event.nativeEvent.contentOffset.y;
     if (event.nativeEvent.contentOffset.y < HEADER_HIDE_OFFSET) {
       setShowHeader(true);
     } else if (focusedLaneRef.current !== 0) {
@@ -66,13 +93,30 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
     }
   }, []);
 
-  const handleFocusItem = useCallback((ref: RefObject<View | null>, laneIndex: number) => {
+  const handleFocusItem = useCallback((ref: RefObject<View | null>, info: FocusInfo) => {
+    const laneIndex = info.laneIndex;
     lastFocusedRef.current = ref;
+    lastFocusInfoRef.current = info;
     focusLandedRef.current = true;
     everFocusedRef.current = true;
 
     if (laneIndex === focusedLaneRef.current) return; // moving within the same lane
+    const movedUp = laneIndex < focusedLaneRef.current;
     focusedLaneRef.current = laneIndex;
+
+    // Moving UP: focus alone scrolls just far enough to show the card row, which can leave
+    // the lane's title cut off above it. Once that scroll settles, nudge the list down by
+    // only as much as the title needs (nothing if it is already visible).
+    if (movedUp && laneIndex > 0) {
+      setTimeout(() => {
+        ref.current?.measureInWindow((_x, y) => {
+          const missing = TITLE_ROOM - y; // how far the card row sits above where it should
+          if (missing > 0) {
+            listRef.current?.scrollToOffset({ offset: Math.max(0, scrollYRef.current - missing), animated: true });
+          }
+        });
+      }, NUDGE_DELAY_MS);
+    }
 
     // Entering the first lane: show the header and scroll all the way back to the
     // top (focus alone only scrolls far enough to show the row, which would leave
@@ -95,10 +139,25 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
       const timers = RESTORE_FOCUS_DELAYS_MS.map((delay, i) =>
         setTimeout(() => {
           if (focusLandedRef.current) return;
-          const node = lastFocusedRef.current?.current;
-          if (__DEV__) {
-            console.log(`[browse] restore focus, try ${i + 1}: ${node ? 'focusing' : 'no card remembered'}`);
+          // 1) the card you left; 2) if it's gone, its nearest remaining neighbour;
+          // 3) failing that, the first card.
+          let node: View | null = lastFocusedRef.current?.current ?? null;
+          let which = 'remembered card';
+          if (!node && lastFocusInfoRef.current) {
+            for (const c of fallbackCandidates(lanesRef.current, lastFocusInfoRef.current)) {
+              const found = mountedCardsRef.current.get(`${c.laneId}|${c.itemKey}`);
+              if (found) {
+                node = found;
+                which = 'nearest remaining card';
+                break;
+              }
+            }
           }
+          if (!node) {
+            node = firstCardRef.current;
+            which = 'first card';
+          }
+          if (__DEV__) console.log(`[browse] restore focus, try ${i + 1}: ${node ? which : 'nothing to focus'}`);
           node?.focus();
         }, delay),
       );
@@ -127,9 +186,11 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
         onPressItem={handlePressItem}
         onFocusItem={handleFocusItem}
         preferInitialFocus={preferInitialFocus}
+        firstCardRef={firstCardRef}
+        registerCard={registerCard}
       />
     ),
-    [handlePressItem, handleFocusItem, preferInitialFocus],
+    [handlePressItem, handleFocusItem, preferInitialFocus, registerCard],
   );
 
   if (isPending) {
@@ -155,7 +216,7 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
     );
   }
 
-  if (data.lanes.length === 0) {
+  if (lanes.length === 0) {
     return (
       <View style={[styles.screen, styles.center]} testID="browse-empty">
         <Text style={styles.message}>Nothing to show yet.</Text>
@@ -169,7 +230,7 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
       <TVFocusGuideView autoFocus style={styles.fill}>
         <FlatList
           ref={listRef}
-          data={data.lanes}
+          data={lanes}
           keyExtractor={laneKey}
           renderItem={renderLane}
           onScroll={handleScroll}
