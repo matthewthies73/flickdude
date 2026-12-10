@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { px } from '../theme/layout';
+import { colors } from '../theme/colors';
 
 type Props = {
     label: string;
@@ -42,7 +43,7 @@ export function FocusableButton({
                 focused && styles.focused,
             ]}
         >
-            <Text style={[styles.label, focused && styles.labelFocused]}>{label}</Text>
+            <Text style={[styles.label, primary && styles.labelPrimary, focused && styles.labelFocused]}>{label}</Text>
         </Pressable>
     );
 }
@@ -58,8 +59,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     primary: {
-        backgroundColor: '#e50914',
-        borderColor: '#e50914',
+        backgroundColor: colors.accent,
+        borderColor: colors.accent,
     },
     focused: {
         backgroundColor: '#ffffff',
@@ -70,6 +71,10 @@ const styles = StyleSheet.create({
         color: '#ffffff',
         fontSize: px(26),
         fontWeight: '600',
+    },
+    // Dark text on the orange: white on orange is hard to read.
+    labelPrimary: {
+        color: colors.onAccent,
     },
     labelFocused: {
         color: '#0b0b0f',

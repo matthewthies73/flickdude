@@ -6,6 +6,7 @@ import type { Lane, LaneItem } from '../../types/curation';
 import { PosterCard } from './PosterCard';
 import { cardKey, type FocusInfo } from './focusRestore';
 import { px, SAFE_X } from '../../theme/layout';
+import { CONTENT_LEFT } from '../shell/metrics';
 
 // Room for the TV safe area (about 5% of 1920) and the 1.08 focus scale.
 
@@ -78,7 +79,7 @@ function ContentRowBase({ lane, index, onPressItem, onFocusItem, preferInitialFo
         trapFocusLeft/Right: at either end of the row, Left/Right does nothing
         instead of jumping to a card in another row.
       */}
-      <TVFocusGuideView autoFocus trapFocusLeft trapFocusRight>
+      <TVFocusGuideView autoFocus trapFocusRight>
         <FlatList
           horizontal
           data={lane.items}
@@ -105,11 +106,12 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: px(32),
     fontWeight: '700',
-    marginLeft: SAFE_X,
+    marginLeft: CONTENT_LEFT,
     marginBottom: px(4),
   },
   listContent: {
-    paddingHorizontal: SAFE_X,
+    paddingLeft: CONTENT_LEFT,
+    paddingRight: SAFE_X,
     paddingVertical: FOCUS_ROOM, // keeps the scaled card from being clipped
   },
 });

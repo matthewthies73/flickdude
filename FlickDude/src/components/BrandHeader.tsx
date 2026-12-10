@@ -7,6 +7,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import { fonts } from '../theme/fonts';
 import { px, SAFE_X, SAFE_Y } from '../theme/layout';
+import { CONTENT_LEFT } from '../features/shell/metrics';
 import type { Tagline } from '../types/curation';
 
 // assets/image/flickdude_wordmark.png is 840 x 150, cropped tight to the letters
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
   wrap: {
     position: 'absolute',
     top: SAFE_Y,
-    left: SAFE_X,
+    left: CONTENT_LEFT,
     right: SAFE_X,
     flexDirection: 'row',
     alignItems: 'center', // text sits level with the middle of the logo

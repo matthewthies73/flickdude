@@ -2,7 +2,7 @@
 import React from 'react';
 import { createStackNavigator } from '@amazon-devices/react-navigation__stack';
 import type { RootStackParamList } from './types';
-import { BrowseScreen } from '../features/browse/BrowseScreen';
+import { MainScreen } from '../features/shell/MainScreen';
 import { DetailsScreen } from '../features/details/DetailsScreen';
 import { PlayerScreen } from '../features/player/PlayerScreen';
 
@@ -18,7 +18,7 @@ export function RootNavigator() {
         cardStyle: { backgroundColor: '#0b0b0f' }, // no white flash between screens
       }}
     >
-      <Stack.Screen name="Browse" component={BrowseScreen} />
+      <Stack.Screen name="Browse" component={MainScreen} />
       <Stack.Screen name="Details" component={DetailsScreen} />
       <Stack.Screen name="Player" component={PlayerScreen} />
     </Stack.Navigator>

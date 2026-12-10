@@ -15,6 +15,8 @@ import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
 import { useLocalLanes } from './hooks/useLocalLanes';
 import { ContentRow } from './ContentRow';
+import { applyFreeFilter } from '../../lib/freeOnly';
+import { useSettings } from '../../stores/settings';
 import { fallbackCandidates, type FocusInfo } from './focusRestore';
 import { BrandHeader, HEADER_BOTTOM } from '../../components/BrandHeader';
 import { FocusableButton } from '../../components/FocusableButton';
@@ -48,7 +50,11 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
   // Device-local lanes (Continue Watching, My List) go ahead of the server's lanes.
   const localLanes = useLocalLanes();
   const serverLanes = data?.lanes;
-  const lanes = useMemo(() => [...localLanes, ...(serverLanes ?? [])], [localLanes, serverLanes]);
+  const showNonFree = useSettings(s => s.showNonFree);
+  const lanes = useMemo(
+    () => applyFreeFilter([...localLanes, ...(serverLanes ?? [])], showNonFree),
+    [localLanes, serverLanes, showNonFree],
+  );
   const lanesRef = useRef(lanes); // for the focus-restore timers, which outlive a render
   lanesRef.current = lanes;
   // A ref, not state: remembering focus must not re-render the screen.

@@ -170,3 +170,10 @@ copyrighted uploads and adult exploitation films, which is what `exclude` is for
 - VegaTV App Architecture: https://claude.ai/artifact/WF9cVuwYPuz4HudRUdHh8F
 - VegaTV App Test Plan: https://claude.ai/artifact/YCprhBEdcRiaNCW92a7uSf
 - Swimlane Curation Service Plan: https://claude.ai/artifact/RCmJC32sxZUxw1f65wBsPd
+
+## Side menu and sections
+- `Browse` route is `features/shell/MainScreen.tsx`: a left `SideMenu` (slim icon rail; opens over the content to show labels while any item has focus) plus one section: `home` (BrowseScreen), `mylist` (poster grid), `search` (placeholder), `settings`, `profile`. Switching sections remounts the content (keyed), so its first item takes focus. Back from any section returns to Home (`BackHandler`); Back on Home exits. Details/Player open on top, so the section is preserved.
+- Content sits right of `RAIL_WIDTH`. Lanes must NOT trap focus on the left (`ContentRow` only traps right), or you could not reach the menu.
+- Menu icons are white PNGs in `assets/image/menu/` recolored with `tintColor`.
+- Profile (`stores/profile.ts`): name + avatar color, per device. Settings (`stores/settings.ts`): `showNonFree` (default on). `lib/freeOnly.ts` (`applyFreeFilter`) hides non-free titles (anything whose playback is not `archive`) and empty lanes on Home and My List; tested in `test/freeOnly.spec.ts`.
+- Focus rules for the menu: Left is the only way into it (`MainScreen` wraps the content in `TVFocusGuideView trapFocusUp trapFocusDown`); the menu is an `autoFocus` guide, so entering it lands on the item you last used. Back: content -> focus the menu; menu -> `ExitDialog` ("Stay" is preferred) -> Exit calls `BackHandler.exitApp()`; Back on the dialog dismisses it.
