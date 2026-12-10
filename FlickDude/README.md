@@ -11,16 +11,16 @@ and free playback from the [Internet Archive](https://archive.org/). Free titles
 | Area | State |
 |---|---|
 | Browse screen with curated lanes (Worker, bundled fallback) | working |
-| Details screen with TMDB metadata (via the Worker) | working |
+| Brand header with Worker-supplied tagline | working |
+| Details screen (Starz-style: backdrop, logo, cast & crew, similar titles) | working |
 | Navigation (Browse > Details > Back, focus restored) | working |
-| Cloudflare Worker `flickdude-api` (title route) | deployed |
-| Bigger fallback home (10-15 lanes, 20-50 items each) | planned |
-| Cast row, provider buttons | planned |
+| Splash and bootstrap (prefetches home) | working |
+| Cloudflare Worker `flickdude-api` (title and `/v1/screens/<home\|movies\|series>` routes) | deployed, app uses it |
+| Fallback home (15 lanes, 20-40 items each) | built, review the report |
+| Provider buttons (Watchmode) | planned |
 | Player (Internet Archive MP4) | planned |
 | Watchlist and settings (Zustand + MMKV) | planned |
-| Splash and bootstrap (prefetches home) | working |
-| `/v1/screens/<home\|movies\|series>` curation from the Worker | built, deploy and wire the app |
-| Automated tests (plan written) | on hold |
+| Automated tests (plan written) | started: app App/Bootstrap specs, Worker reshape/routes/screens specs |
 
 ## Architecture
 
@@ -43,24 +43,29 @@ Player  (planned) --------------------------------------------------------------
 FlickDude/                 Vega app
   index.js                 registers the app (named import of App)
   manifest.toml            Vega package manifest
-  scripts/                 build-fallback.mjs + fallback-input.json
+  scripts/                 build-fallback.mjs + fallback-input.json, sync-curated.mjs (copies curated lanes to the Worker)
   src/
     App.tsx                providers + navigation
     api/                   http.ts, tmdb.ts, curation.ts
     bootstrap/             splash manager and startup prefetch
-    components/            shared UI (FocusableButton)
+    components/            shared UI (FocusableButton, BrandHeader)
     data/homeFallback.json generated, do not edit by hand
     features/browse/       BrowseScreen, ContentRow, PosterCard, useHome
     features/details/      DetailsScreen, tabs, CastCrewPanel, AlsoWatchedPanel, useTitleDetails
     lib/                   queryClient, queryKeys
     navigation/            RootNavigator, param types
-    theme/layout.ts        px() scaling and safe area
+    theme/                 layout.ts (px() scaling, safe area), colors.ts, fonts.ts
     types/                 Zod schemas (curation, tmdb)
     utils/imageUrl.ts      TMDB image URL builders
   test/                    jest tests and mocks
 worker/                    Cloudflare Worker
   src/index.ts             router
   src/reshape.ts           TMDB response -> app contract
+  src/lanes.ts             lane registry (what a lane is)
+  src/screens.ts           which lanes each screen shows, and their order
+  src/build.ts             builds a screen from live TMDB and curated lanes
+  src/data/curated.json    Archive-matched lanes, synced from the app's scripts
+  test/                    vitest tests
 ```
 
 ## Prerequisites
@@ -124,7 +129,8 @@ Rows marked **archive AUTO (check it)** were picked automatically: open `https:/
 - **Sizes:** Fire TV reports a 960x540 window at scale 2. Write sizes for a 1920x1080 design and wrap them in `px()`.
 - **Focus:** `hasTVPreferredFocus` only works on first mount, so Browse restores focus itself after Back. See `CLAUDE.md`.
 - **Lint and types:** `npm run lint`, `npx tsc --noEmit`.
-- **Tests:** `npm test` (jest). Only files under a `test/` folder run. The full test plan is in the docs below.
+- **Tests:** `npm test` (jest) in `FlickDude/`; only files under a `test/` folder run. Run one file with
+  `npx jest test/Bootstrap.spec.tsx`. Worker: `npm test` (vitest) in `worker/`. The full test plan is in the docs below.
 
 ## Troubleshooting
 
