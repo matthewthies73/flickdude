@@ -15,6 +15,20 @@ the app and every outside service, so no API key ever ships in the app.
 
 There is no root `package.json`: each folder installs and runs on its own.
 
+## Demo
+
+**Tour**
+
+![Flick Dude tour](vega/assets/gifs/v1-Tour.gif)
+
+**Playback**
+
+![Flick Dude playback](vega/assets/gifs/v1-Playback.gif)
+
+**Search**
+
+![Flick Dude search](vega/assets/gifs/v1-Search.gif)
+
 ## Quick start
 
 **App** (needs the Vega SDK, see `vega/README.md`):

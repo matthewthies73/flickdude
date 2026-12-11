@@ -15,13 +15,10 @@ import { CONTENT_LEFT } from '../shell/metrics';
 const WINDOW_WIDTH = Dimensions.get('window').width;
 // Cards kept behind the selected one (the Carousel's default is 2).
 const CARDS_BEHIND = 2;
-// An empty, unfocusable item after the last card: room for its focus border and zoom, so the last
-// card is not cut off by the lane's edge. (No margin at the start.)
-const END_SPACER_WIDTH = px(32);
-const SPACER_KEY = 'end-spacer';
-const SPACER = { spacer: true } as const;
-type RowItem = LaneItem | typeof SPACER;
-const isSpacer = (item: RowItem): item is typeof SPACER => 'spacer' in item;
+// Extra room on the right of the LAST card (inside its own item): space for its focus border and zoom, so it
+// is not cut off by the lane's edge. (No margin at the start.) This is padding, not a separate empty item:
+// an extra item is selectable, and moving Right onto it lost focus.
+const END_PADDING = px(32);
 
 type Props = {
   lane: Lane;
@@ -54,11 +51,10 @@ function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, p
   // The Carousel asks for items through an adapter instead of taking an array.
   const dataAdapter = useMemo(
     () => ({
-      getItem: (i: number): RowItem | undefined => (i === lane.items.length ? SPACER : lane.items[i]),
-      getItemCount: () => lane.items.length + 1,
+      getItem: (i: number) => lane.items[i],
+      getItemCount: () => lane.items.length,
       // TMDB movie and TV ids can collide, so the key includes the media type.
-      getItemKey: (info: CarouselRenderInfo<RowItem>) =>
-        info.item ? (isSpacer(info.item) ? SPACER_KEY : cardKey(info.item)) : undefined,
+      getItemKey: (info: CarouselRenderInfo<LaneItem>) => (info.item ? cardKey(info.item) : undefined),
       notifyDataError: () => false, // no retry: a bad item is just skipped
     }),
     [lane.items],
@@ -83,10 +79,8 @@ function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, p
   // lane (below), so a recycled row starts fresh with the new lane's cards.
 
   const renderItem = useCallback(
-    ({ item }: CarouselRenderInfo<RowItem>) =>
-      isSpacer(item) ? (
-        <View focusable={false} style={{ width: END_SPACER_WIDTH, height: layout.cardHeight }} />
-      ) : (
+    ({ item, index }: CarouselRenderInfo<LaneItem>) => (
+      <View style={index === lane.items.length - 1 ? { paddingRight: END_PADDING } : undefined}>
       <PosterCard
         item={item}
         onPress={onPressItem}
@@ -96,8 +90,9 @@ function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, p
         width={layout.cardWidth}
         height={layout.cardHeight}
       />
+      </View>
     ),
-    [onPressItem, handleFocusItem, handleRegisterCard, layout.cardWidth, layout.cardHeight, lane.slug],
+    [onPressItem, handleFocusItem, handleRegisterCard, layout.cardWidth, layout.cardHeight, lane.slug, lane.items.length],
   );
 
   return (
@@ -106,7 +101,7 @@ function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, p
       {/* Right is trapped: Right on the last card stays on it, instead of focus escaping and getting lost.
           (Left is not: from the first card it goes to the side menu.) */}
       <TVFocusGuideView trapFocusRight>
-      <Carousel<RowItem>
+      <Carousel<LaneItem>
         key={lane.id}
         initialStartIndex={startIndex ?? 0}
         ref={handleLaneRef}
