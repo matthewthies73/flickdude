@@ -8,6 +8,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import { colors } from '../../theme/colors';
 import { formatTime } from '../../utils/formatTime';
+import { SCRUB_SPEEDS } from './scrub';
 
 type Props = {
   opacity: Animated.Value;
@@ -15,6 +16,8 @@ type Props = {
   position: number;
   duration: number; // 0 until known
   scrubbing: boolean;
+  scrubDir: 1 | -1;
+  scrubTier: 1 | 2 | 3;
   focused: boolean;
   barRef: React.Ref<View>;
   onFocus: () => void;
@@ -22,7 +25,7 @@ type Props = {
   onPress: () => void;
 };
 
-export function PlayerControls({ opacity, position, duration, scrubbing, focused, barRef, onFocus, onBlur, onPress }: Props) {
+export function PlayerControls({ opacity, position, duration, scrubbing, scrubDir, scrubTier, focused, barRef, onFocus, onBlur, onPress }: Props) {
   const fraction = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
   const active = focused || scrubbing;
 
@@ -48,6 +51,19 @@ export function PlayerControls({ opacity, position, duration, scrubbing, focused
               {scrubbing && (
                 <View style={styles.bubble}>
                   <Text style={styles.bubbleText}>{formatTime(position)}</Text>
+                  {/* Three arrows, lit up to the current speed (x10, x30, x60). */}
+                  <View style={styles.arrows}>
+                    {[1, 2, 3].map(n => (
+                      <View
+                        key={n}
+                        style={[
+                          scrubDir > 0 ? styles.arrowForward : styles.arrowBack,
+                          n <= scrubTier ? styles.arrowOn : styles.arrowOff,
+                        ]}
+                      />
+                    ))}
+                    <Text style={styles.speedText}>x{SCRUB_SPEEDS[scrubTier - 1]}</Text>
+                  </View>
                 </View>
               )}
             </View>
@@ -122,11 +138,33 @@ const styles = StyleSheet.create({
   bubble: {
     position: 'absolute',
     bottom: THUMB + px(8),
-    width: px(160),
+    width: px(180),
     alignItems: 'center',
     paddingVertical: px(6),
     borderRadius: px(8),
     backgroundColor: 'rgba(0,0,0,0.8)',
   },
+  arrows: { flexDirection: 'row', alignItems: 'center', gap: px(4), marginTop: px(4) },
+  arrowForward: {
+    width: 0,
+    height: 0,
+    borderLeftWidth: px(16),
+    borderTopWidth: px(11),
+    borderBottomWidth: px(11),
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+  },
+  arrowBack: {
+    width: 0,
+    height: 0,
+    borderRightWidth: px(16),
+    borderTopWidth: px(11),
+    borderBottomWidth: px(11),
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+  },
+  arrowOn: { borderLeftColor: colors.accent, borderRightColor: colors.accent },
+  arrowOff: { borderLeftColor: 'rgba(255,255,255,0.3)', borderRightColor: 'rgba(255,255,255,0.3)' },
+  speedText: { color: colors.text, fontSize: px(22), fontWeight: '700', marginLeft: px(8) },
   bubbleText: { color: colors.text, fontSize: px(30), fontWeight: '700' },
 });

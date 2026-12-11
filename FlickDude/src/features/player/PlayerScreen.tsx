@@ -17,7 +17,7 @@ import { colors } from '../../theme/colors';
 import { useArchiveStream } from './hooks/useArchiveStream';
 import { PlayerControls } from './PlayerControls';
 import { PlayPauseIcon, SeekFlash, type SeekSignal } from './PlayerIcons';
-import { advanceScrub, HOLD_GAP_MS, SCRUB_AFTER_MS, SCRUB_IDLE_MS } from './scrub';
+import { advanceScrub, HOLD_GAP_MS, SCRUB_AFTER_MS, SCRUB_IDLE_MS, scrubTier } from './scrub';
 import { useProgress } from '../../stores/progress';
 
 // The package's types leave `style` off KeplerVideoView's props, but Amazon's own
@@ -69,6 +69,8 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
   // Set while the user is scrubbing (holding Left/Right on the bar, or rewind / fast-forward).
   const scrubRef = useRef<{ target: number; last: number; wasPlaying: boolean } | null>(null);
   const [scrubTarget, setScrubTarget] = useState<number | null>(null);
+  // Which way and how fast (1 to 3 = x10, x30, x60), for the arrows on the bar.
+  const [scrubMeta, setScrubMeta] = useState<{ dir: 1 | -1; tier: 1 | 2 | 3 }>({ dir: 1, tier: 1 });
 
   const fadeBar = useCallback(
     (visible: boolean) => {
@@ -346,6 +348,8 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
         scrub.target = advanceScrub(scrub.target, dir, held, now - scrub.last, duration);
         scrub.last = now;
         setScrubTarget(scrub.target);
+        const tier = scrubTier(held);
+        if (tier !== 0) setScrubMeta({ dir, tier });
         // If the key-up never arrives, end the scrub when the key events stop.
         if (scrubIdleTimer.current) clearTimeout(scrubIdleTimer.current);
         scrubIdleTimer.current = setTimeout(() => endScrub(true), SCRUB_IDLE_MS);
@@ -502,6 +506,8 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
             position={scrubTarget ?? position}
             duration={duration}
             scrubbing={scrubTarget !== null}
+            scrubDir={scrubMeta.dir}
+            scrubTier={scrubMeta.tier}
             focused={barFocused}
             barRef={progressRef}
             onFocus={() => {
