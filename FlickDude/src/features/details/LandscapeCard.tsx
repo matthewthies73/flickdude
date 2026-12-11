@@ -1,11 +1,12 @@
 // src/features/details/LandscapeCard.tsx
 // A rounded 16:9 thumbnail with the title underneath, for "Others also watched".
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Recommendation } from '../../types/tmdb';
 import { backdropUrl } from '../../utils/imageUrl';
 import { px } from '../../theme/layout';
 import { colors } from '../../theme/colors';
+import { PanelFocusContext } from './panelFocus';
 
 export const CARD_WIDTH = px(412);
 export const CARD_HEIGHT = Math.round((CARD_WIDTH * 9) / 16);
@@ -13,17 +14,26 @@ export const CARD_HEIGHT = Math.round((CARD_WIDTH * 9) / 16);
 type Props = {
   item: Recommendation;
   onPress: (item: Recommendation) => void;
+  /** So the screen can put focus back on this card after returning to it. */
+  cardRef?: React.Ref<View> | undefined;
+  onFocusCard?: ((item: Recommendation) => void) | undefined;
 };
 
-export function LandscapeCard({ item, onPress }: Props) {
+export function LandscapeCard({ item, onPress, cardRef, onFocusCard }: Props) {
   const [focused, setFocused] = useState(false);
+  const focusable = useContext(PanelFocusContext);
   const uri = backdropUrl(item.backdropPath);
   return (
     <Pressable
+      ref={cardRef}
+      focusable={focusable}
       testID={`also-${item.mediaType}-${item.tmdbId}`}
       accessibilityRole="button"
       aria-label={item.title}
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setFocused(true);
+        onFocusCard?.(item);
+      }}
       onBlur={() => setFocused(false)}
       onPress={() => onPress(item)}
       style={styles.card}

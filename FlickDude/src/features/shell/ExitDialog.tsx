@@ -14,7 +14,7 @@ export function ExitDialog({ onExit, onStay }: Props) {
   return (
     <View style={styles.backdrop} testID="exit-dialog">
       <TVFocusGuideView autoFocus trapFocusUp trapFocusDown trapFocusLeft trapFocusRight style={styles.box}>
-        <Text style={styles.title}>Exit FlickDude?</Text>
+        <Text style={styles.title}>Exit Flick Dude?</Text>
         <Text style={styles.message}>Are you sure you want to stop streaming?</Text>
         <View style={styles.buttons}>
           {/* "Stay" has focus first, so a quick double Back-and-select can't exit by accident. */}

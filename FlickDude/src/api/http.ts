@@ -30,7 +30,17 @@ export async function getJson(
       signal: controller.signal,
     });
     if (!response.ok) {
-      throw new ApiError(`HTTP ${response.status}`, 'http', response.status);
+      // The Worker explains itself as {"error": "..."}; keep that so screens can show why.
+      let reason = '';
+      try {
+        const body: unknown = await response.json();
+        const msg = (body as { error?: unknown } | null)?.error;
+        if (typeof msg === 'string') reason = ` - ${msg}`;
+        else if (msg && typeof (msg as { message?: unknown }).message === 'string') reason = ` - ${(msg as { message: string }).message}`;
+      } catch {
+        // no JSON body (e.g. a 404 page): the status alone will do
+      }
+      throw new ApiError(`HTTP ${response.status}${reason}`, 'http', response.status);
     }
     // Reading the body is inside the try, so the timeout covers it too.
     return await response.json();

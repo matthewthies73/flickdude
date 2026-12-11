@@ -1,16 +1,19 @@
 // src/features/details/CastCrewPanel.tsx
 // "Directed By" (or "Created By" for TV), "Written By", then the cast in three columns.
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { TitleDetails } from '../../types/tmdb';
 import { px } from '../../theme/layout';
 import { colors } from '../../theme/colors';
+import { PanelFocusContext } from './panelFocus';
 
 // A name that can take focus. Nothing happens on press yet (people pages come later).
 function NameItem({ name, testID, width }: { name: string; testID: string; width?: number }) {
   const [focused, setFocused] = useState(false);
+  const focusable = useContext(PanelFocusContext);
   return (
     <Pressable
+      focusable={focusable}
       testID={testID}
       accessibilityRole="button"
       aria-label={name}

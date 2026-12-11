@@ -1,6 +1,6 @@
 // src/components/FocusableButton.tsx
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, type View } from 'react-native';
 import { px } from '../theme/layout';
 import { colors } from '../theme/colors';
 
@@ -11,6 +11,8 @@ type Props = {
     variant?: 'primary' | 'secondary';
     hasTVPreferredFocus?: boolean; // only works on first mount (Vega)
     onFocus?: () => void;
+    /** So a screen can move focus here. */
+    buttonRef?: React.Ref<View> | undefined;
 };
 
 export function FocusableButton({
@@ -20,12 +22,14 @@ export function FocusableButton({
     variant = 'secondary',
     hasTVPreferredFocus = false,
     onFocus,
+    buttonRef,
 }: Props) {
     const [focused, setFocused] = useState(false);
     const primary = variant === 'primary';
 
     return (
         <Pressable
+            ref={buttonRef}
             testID={testID}
             accessibilityHint="TODO"
             role="button"

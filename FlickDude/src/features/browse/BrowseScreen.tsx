@@ -15,6 +15,7 @@ import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
 import { useLocalLanes } from './hooks/useLocalLanes';
 import { ContentRow } from './ContentRow';
+import { prefetchTitleSoon } from '../details/prefetch';
 import { applyFreeFilter } from '../../lib/freeOnly';
 import { useSettings } from '../../stores/settings';
 import { fallbackCandidates, type FocusInfo } from './focusRestore';
@@ -105,6 +106,8 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
     lastFocusInfoRef.current = info;
     focusLandedRef.current = true;
     everFocusedRef.current = true;
+    // Resting on a card warms up its Details page (see prefetch.ts).
+    prefetchTitleSoon(info.itemKey.startsWith('tv-') ? 'tv' : 'movie', Number(info.itemKey.slice(info.itemKey.indexOf('-') + 1)));
 
     if (laneIndex === focusedLaneRef.current) return; // moving within the same lane
     const movedUp = laneIndex < focusedLaneRef.current;

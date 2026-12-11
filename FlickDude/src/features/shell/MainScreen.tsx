@@ -56,7 +56,7 @@ export function MainScreen(props: BrowseScreenProps) {
       <TVFocusGuideView trapFocusUp trapFocusDown style={styles.content} key={section}>
         {section === 'home' && <BrowseScreen {...props} />}
         {section === 'mylist' && <MyListScreen navigation={props.navigation} />}
-        {section === 'search' && <SearchScreen />}
+        {section === 'search' && <SearchScreen navigation={props.navigation} />}
         {section === 'settings' && <SettingsScreen />}
         {section === 'profile' && <ProfileScreen />}
       </TVFocusGuideView>

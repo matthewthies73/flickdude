@@ -3,6 +3,8 @@ import { ARCHIVE_ID, pickStream } from './archive';
 import { buildScreen } from './build';
 import { reshape, type MediaType } from './reshape';
 import { isScreenId } from './screens';
+import { AskError, MAX_ASK_LENGTH, runAsk } from './ask';
+import { cleanQuery, shapeSearch } from './search';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const ONE_DAY = 86400;
@@ -126,6 +128,65 @@ async function handleArchiveStream(id: string): Promise<Response> {
   return json(stream, 200, 3600);
 }
 
+// GET /v1/search?q=<text>
+async function handleSearch(params: URLSearchParams, env: Env): Promise<Response> {
+  const q = cleanQuery(params.get('q'));
+  if (q === null) return error(400, 'q is required (1 to 80 characters)');
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(
+      `${TMDB_BASE}/search/multi?query=${encodeURIComponent(q)}&include_adult=false&language=en-US&page=1`,
+      {
+        headers: { Authorization: `Bearer ${env.TMDB_TOKEN}`, Accept: 'application/json' },
+        signal: AbortSignal.timeout(8000),
+        cf: { cacheTtl: 3600, cacheEverything: true },
+      },
+    );
+  } catch {
+    return error(502, 'Upstream request failed');
+  }
+  if (!upstream.ok) return error(502, 'Upstream error');
+
+  let raw: unknown;
+  try {
+    raw = await upstream.json();
+  } catch {
+    return error(502, 'Upstream returned invalid JSON');
+  }
+  return json({ query: q, results: shapeSearch(raw) }, 200, 3600);
+}
+
+// GET /v1/ask?q=<question>: the Claude agent (see ask.ts). Needs the ANTHROPIC_API_KEY secret.
+async function handleAsk(request: Request, params: URLSearchParams, env: Env): Promise<Response> {
+  const q = cleanQuery(params.get('q'), MAX_ASK_LENGTH);
+  if (q === null) return error(400, `q is required (1 to ${MAX_ASK_LENGTH} characters)`);
+  if (!env.ANTHROPIC_API_KEY) return error(503, 'Ask is not configured');
+
+  // Each question costs real money: limit by client IP when a limiter is bound.
+  if (env.ASK_LIMITER) {
+    const key = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+    const { success } = await env.ASK_LIMITER.limit({ key });
+    if (!success) return error(429, 'Too many questions, try again in a minute');
+  }
+
+  try {
+    const result = await runAsk(q, {
+      fetch: (input, init) => fetch(input, init), // not the bare function: Workers throws "Illegal invocation" when it is called as deps.fetch(...)
+      tmdbToken: env.TMDB_TOKEN,
+      anthropicKey: env.ANTHROPIC_API_KEY,
+      model: env.ASK_MODEL,
+    });
+    return json(result, 200, 3600);
+  } catch (e) {
+    if (e instanceof AskError) return error(e.status, e.message);
+    // Unexpected failure (timeout, bad response, a bug): log it and say what it was.
+    console.error('ask failed', e);
+    const why = e instanceof Error ? `${e.name}: ${e.message}`.slice(0, 160) : 'unknown';
+    return error(502, `Could not answer that (${why})`);
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname, searchParams } = new URL(request.url);
@@ -142,6 +203,9 @@ export default {
 
     const screenName = pathname === '/v1/home' ? 'home' : SCREEN_ROUTE.exec(pathname)?.[1];
     if (screenName !== undefined) return handleScreen(screenName, searchParams, env);
+
+    if (pathname === '/v1/ask') return handleAsk(request, searchParams, env);
+    if (pathname === '/v1/search') return handleSearch(searchParams, env);
 
     const archive = ARCHIVE_ROUTE.exec(pathname);
     if (archive) return handleArchiveStream(archive[1]!);

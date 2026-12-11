@@ -1,63 +1,64 @@
 // src/features/profile/ProfileScreen.tsx
-// A deliberately small profile: a name and an avatar color.
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+// A deliberately small profile: a name (typed on the on-screen keyboard) and an avatar color.
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardTextBox } from '../../components/KeyboardTextBox';
+import { KEYBOARD_WIDTH, OnScreenKeyboard } from '../../components/OnScreenKeyboard';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
-import { CONTENT_LEFT } from '../shell/metrics';
 import { colors } from '../../theme/colors';
+import { CONTENT_LEFT } from '../shell/metrics';
+import { useDebounced } from '../../hooks/useDebounced';
 import { AVATAR_COLORS, initialOf, MAX_NAME_LENGTH, useProfile } from '../../stores/profile';
 
 const SWATCH = px(72);
+const SAVE_AFTER_MS = 500;
+
+// The keyboard types lowercase; names read better capitalized. Each word's first letter
+// goes up, so "tom cat" is saved as "Tom Cat".
+const titleCase = (s: string) => s.replace(/(^|\s)([a-z])/g, (_m, space: string, ch: string) => space + ch.toUpperCase());
 
 export function ProfileScreen() {
-  const name = useProfile(s => s.name);
+  const savedName = useProfile(s => s.name);
   const color = useProfile(s => s.color);
   const setName = useProfile(s => s.setName);
   const setColor = useProfile(s => s.setColor);
 
-  // Edit locally; save when you finish typing (Enter) or leave the field.
-  const [draft, setDraft] = useState(name);
-  const [inputFocused, setInputFocused] = useState(false);
-  const commit = () => {
-    setName(draft);
-    setDraft(useProfile.getState().name); // show what was actually saved (trimmed, or the default)
-  };
+  // Edit a local draft; it is saved a moment after you stop typing, and the store trims
+  // it (and falls back to the default name if it is empty).
+  const [draft, setDraft] = useState(savedName);
+  const settled = useDebounced(draft, SAVE_AFTER_MS);
+  useEffect(() => {
+    if (settled !== savedName) setName(settled);
+    // Only react to the draft settling, not to the store changing underneath.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settled]);
+
+  const shown = titleCase(draft);
+  const edit = (fn: (s: string) => string) => setDraft(prev => titleCase(fn(prev)).slice(0, MAX_NAME_LENGTH));
 
   return (
     <View style={styles.screen} testID="profile-screen">
-      <Text style={styles.heading}>Profile</Text>
+      <View style={styles.left}>
+        <Text style={styles.label}>Name</Text>
+        <KeyboardTextBox value={shown} placeholder="Profile name" testID="profile-name" />
+        <OnScreenKeyboard
+          preferFocus
+          onChar={c => edit(s => s + c)}
+          onSpace={() => edit(s => (s.endsWith(' ') || s === '' ? s : s + ' '))}
+          onBackspace={() => edit(s => s.slice(0, -1))}
+          onClear={() => edit(() => '')}
+        />
+      </View>
 
-      <View style={styles.top}>
+      <View style={styles.right}>
         <View style={[styles.avatar, { backgroundColor: color }]}>
-          <Text style={styles.avatarText}>{initialOf(draft || name)}</Text>
+          <Text style={styles.avatarText}>{initialOf(shown || savedName)}</Text>
         </View>
-
-        <View style={styles.fields}>
-          <Text style={styles.label}>Name</Text>
-          <TextInput
-            testID="profile-name"
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={commit}
-            onEndEditing={commit}
-            maxLength={MAX_NAME_LENGTH}
-            hasTVPreferredFocus
-            onFocus={() => setInputFocused(true)}
-            onBlur={() => {
-              setInputFocused(false);
-              commit();
-            }}
-            placeholder="Profile name"
-            placeholderTextColor="#777777"
-            style={[styles.input, inputFocused && styles.inputFocused]}
-          />
-
-          <Text style={[styles.label, styles.colorsLabel]}>Color</Text>
-          <View style={styles.swatches}>
-            {AVATAR_COLORS.map(c => (
-              <Swatch key={c} color={c} selected={c === color} onPress={() => setColor(c)} />
-            ))}
-          </View>
+        <Text style={[styles.label, styles.colorsLabel]}>Color</Text>
+        <View style={styles.swatches}>
+          {AVATAR_COLORS.map(c => (
+            <Swatch key={c} color={c} selected={c === color} onPress={() => setColor(c)} />
+          ))}
         </View>
       </View>
     </View>
@@ -82,31 +83,19 @@ function Swatch({ color, selected, onPress }: { color: string; selected: boolean
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, paddingTop: SAFE_Y, paddingLeft: CONTENT_LEFT, paddingRight: SAFE_X },
-  heading: { color: colors.text, fontSize: px(48), fontWeight: '700', marginBottom: px(40) },
-  top: { flexDirection: 'row', alignItems: 'flex-start' },
+  screen: { flex: 1, flexDirection: 'row', paddingTop: SAFE_Y, paddingLeft: CONTENT_LEFT, paddingRight: SAFE_X },
+  left: { width: KEYBOARD_WIDTH, marginRight: px(96) },
+  label: { color: colors.textDim, fontSize: px(26), marginBottom: px(10) },
+  right: { flex: 1, alignItems: 'flex-start', paddingTop: px(40) },
   avatar: {
     width: px(200),
     height: px(200),
     borderRadius: px(100),
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: px(64),
   },
   avatarText: { color: colors.onAccent, fontSize: px(96), fontWeight: '700' },
-  fields: { flex: 1, maxWidth: px(800) },
-  label: { color: colors.textDim, fontSize: px(26), marginBottom: px(10) },
-  colorsLabel: { marginTop: px(40) },
-  input: {
-    color: colors.text,
-    fontSize: px(36),
-    paddingHorizontal: px(24),
-    paddingVertical: px(16),
-    borderRadius: px(10),
-    borderWidth: px(3),
-    borderColor: 'rgba(255,255,255,0.25)',
-  },
-  inputFocused: { borderColor: colors.text, backgroundColor: 'rgba(255,255,255,0.1)' },
+  colorsLabel: { marginTop: px(48) },
   swatches: { flexDirection: 'row' },
   swatchWrap: { padding: px(8), borderRadius: px(16), borderWidth: px(3), borderColor: 'transparent', marginRight: px(12) },
   swatchFocused: { borderColor: colors.text },

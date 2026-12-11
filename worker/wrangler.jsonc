@@ -10,7 +10,12 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	// /v1/ask spends Anthropic credit on every question: a few per minute per client IP.
+	// (Also needed once: npx wrangler secret put ANTHROPIC_API_KEY)
+	"ratelimits": [
+		{ "name": "ASK_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } }
+	]
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

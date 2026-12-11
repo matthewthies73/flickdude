@@ -19,7 +19,17 @@ export function RootNavigator() {
       }}
     >
       <Stack.Screen name="Browse" component={MainScreen} />
-      <Stack.Screen name="Details" component={DetailsScreen} />
+      <Stack.Screen
+        name="Details"
+        component={DetailsScreen}
+        // Details -> Details (Others also watched, and Back from it): swap instantly. The
+        // default cross-fade lets the page you are leaving show through, so its cards flash.
+        options={({ route, navigation }) => {
+          const { routes } = navigation.getState();
+          const i = routes.findIndex(r => r.key === route.key);
+          return i > 0 && routes[i - 1]?.name === 'Details' ? { animation: 'none' } : {};
+        }}
+      />
       <Stack.Screen name="Player" component={PlayerScreen} />
     </Stack.Navigator>
   );

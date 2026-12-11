@@ -5,6 +5,7 @@ import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import { CONTENT_LEFT } from '../shell/metrics';
 import { colors } from '../../theme/colors';
 import { useSettings } from '../../stores/settings';
+import { APP_BUILD, APP_VERSION } from '../../version';
 
 export function SettingsScreen() {
   const showNonFree = useSettings(s => s.showNonFree);
@@ -38,12 +39,18 @@ export function SettingsScreen() {
           <Text style={[styles.pillText, showNonFree && styles.pillTextOn]}>{showNonFree ? 'ON' : 'OFF'}</Text>
         </View>
       </Pressable>
+
+      {/* Hugs the bottom margin. */}
+      <Text style={styles.version} testID="app-version">
+        Flick Dude  v{APP_VERSION} (build {APP_BUILD})
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: SAFE_Y, paddingLeft: CONTENT_LEFT, paddingRight: SAFE_X },
+  version: { position: 'absolute', left: CONTENT_LEFT, bottom: SAFE_Y, color: colors.textDim, fontSize: px(24) },
   heading: { color: colors.text, fontSize: px(48), fontWeight: '700', marginBottom: px(40) },
   row: {
     flexDirection: 'row',

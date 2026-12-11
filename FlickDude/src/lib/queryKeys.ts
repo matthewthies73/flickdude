@@ -10,6 +10,8 @@ export const keys = {
     ['screen', name, options] as const,
   title: (mediaType: MediaType, id: number) => ['title', mediaType, id] as const,
   archive: (archiveId: string) => ['archive', archiveId] as const,
+  search: (query: string) => ['search', query] as const,
+  ask: (query: string) => ['ask', query] as const,
   // Add these as you build the screens that need them:
   // providers: (id: number, region: string) => ['providers', id, region] as const,
 };

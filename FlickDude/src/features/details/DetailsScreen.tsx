@@ -5,16 +5,17 @@
 // "Others also watched".
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Animated,
   Dimensions,
   Image,
   ScrollView,
   StyleSheet,
+  BackHandler,
   Text,
   View,
 } from 'react-native';
 import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
+import { useFocusEffect } from '@amazon-devices/react-navigation__native';
 import type { DetailsScreenProps } from '../../navigation/types';
 import { backdropUrl, logoUrl } from '../../utils/imageUrl';
 import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
@@ -29,19 +30,37 @@ import { useTitleDetails } from './hooks/useTitleDetails';
 import { FocusableButton } from '../../components/FocusableButton';
 import { DetailsTab, TAB_HEIGHT } from './DetailsTab';
 import { CastCrewPanel } from './CastCrewPanel';
-import { AlsoWatchedPanel } from './AlsoWatchedPanel';
+import { AlsoWatchedPanel, cardId } from './AlsoWatchedPanel';
 import { WhereToWatchPanel } from './WhereToWatchPanel';
 import { availabilityLine } from './availability';
+import { PanelFocusContext } from './panelFocus';
 
 type TabId = 'where' | 'cast' | 'also';
+
+// What the page looked like when you left it (by route), so coming Back from another Details
+// page (via "Others also watched") finds the tabs open and the same card focused, not the
+// initial state. Dropped when the route is popped.
+type ViewState = { tab: TabId; scrolled: boolean; lastCard: string | null };
+const savedViews = new Map<string, ViewState>();
+
+// The scrim image is local, so it is nearly instant; don't hold the page for it longer than this.
+const SCRIM_WAIT_MS = 400;
 
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 // How much of the tab row shows before the user scrolls.
 const TAB_PEEK = px(130);
 const HERO_HEIGHT = SCREEN_HEIGHT - TAB_PEEK;
 // Where the tab row sits (from the top of the screen) once scrolled.
-const TABS_TOP_WHEN_SCROLLED = px(200);
+const TABS_TOP_WHEN_SCROLLED = px(150);
 const SCROLL_Y = HERO_HEIGHT - TABS_TOP_WHEN_SCROLLED;
+
+// The page stays hidden until everything it shows is ready (details, backdrop, logo), then
+// fades in all at once, so nothing pops in or shifts while it loads. Browse warms up the
+// title while you rest on its poster (prefetch.ts), so most opens are ready immediately and
+// the fade starts with the screen change. MAX is the give-up point (a slow image must not
+// hold the page back forever).
+const REVEAL_MAX_MS = 3000;
+const REVEAL_FADE_MS = 150;
 
 const LOGO_MAX_WIDTH = px(560);
 const LOGO_MAX_HEIGHT = px(170);
@@ -78,11 +97,43 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
 
   const scrollRef = useRef<ScrollView>(null);
   // Free titles open on Cast & Crew; others start on Where to watch.
-  const [tab, setTab] = useState<TabId>(isFree ? 'cast' : 'where');
-  const [scrolled, setScrolled] = useState(false);
+  const initialTab: TabId = isFree ? 'cast' : 'where';
+  const restored = savedViews.get(route.key);
+  const [tab, setTab] = useState<TabId>(restored?.tab ?? initialTab);
+  const [scrolled, setScrolled] = useState(restored?.scrolled ?? false);
+  const scrolledRef = useRef(scrolled);
+  scrolledRef.current = scrolled;
+  // The button that takes focus when the page is in its initial state.
+  const initialButtonRef = useRef<View | null>(null);
+  // Up/Down between the buttons and the tab row go to the one you were last on (the focus
+  // engine would otherwise pick whatever is nearest in a straight line).
+  const buttonNodes = useRef(new Map<string, View>()).current;
+  const tabNodes = useRef(new Map<TabId, View>()).current;
+  const [lastButton, setLastButton] = useState<string | null>(null);
+  const buttonRef = (key: string) => (node: View | null) => {
+    const initialKey = !isFree ? 'list' : useProgress.getState().entries[titleKey(mediaType, tmdbId)] ? 'resume' : 'play';
+    if (node) buttonNodes.set(key, node);
+    else buttonNodes.delete(key);
+    if (key === initialKey) initialButtonRef.current = node;
+  };
+  const tabRef = (id: TabId) => (node: View | null) => {
+    if (node) tabNodes.set(id, node);
+    else tabNodes.delete(id);
+  };
+  // "Others also watched" cards, and the one that opened another page (to return to).
+  const cardNodes = useRef(new Map<string, View>()).current;
+  const lastCardRef = useRef<string | null>(restored?.lastCard ?? null);
+  // True while focus is being put back on that card; stray focus meanwhile must not move the page.
+  const restoringRef = useRef(false);
+  const cardLandedRef = useRef(false);
+
+  useEffect(() => {
+    savedViews.set(route.key, { tab, scrolled, lastCard: lastCardRef.current });
+  }, [route.key, tab, scrolled]);
+  useEffect(() => navigation.addListener('beforeRemove', () => void savedViews.delete(route.key)), [navigation, route.key]);
 
   // Dim the backdrop and show the small pinned title while scrolled.
-  const dim = useRef(new Animated.Value(0)).current;
+  const dim = useRef(new Animated.Value(restored?.scrolled ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(dim, {
       toValue: scrolled ? 1 : 0,
@@ -90,6 +141,27 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
       useNativeDriver: true,
     }).start();
   }, [scrolled, dim]);
+
+  const reveal = useRef(new Animated.Value(0)).current;
+  const [gaveUp, setGaveUp] = useState(false);
+  const [backdropLoaded, setBackdropLoaded] = useState(false);
+  const [logoLoaded, setLogoLoaded] = useState(false);
+  // The scrim (gradient) must be painted with the backdrop, or the bare photo flashes first.
+  const [scrimLoaded, setScrimLoaded] = useState(false);
+  const [scrimWaited, setScrimWaited] = useState(false);
+  useEffect(() => {
+    const max = setTimeout(() => setGaveUp(true), REVEAL_MAX_MS);
+    const scrim = setTimeout(() => setScrimWaited(true), SCRIM_WAIT_MS);
+    return () => {
+      clearTimeout(max);
+      clearTimeout(scrim);
+    };
+  }, []);
+  // Reopened on a scrolled page: put the scroll position back (no animation).
+  useEffect(() => {
+    if (restored?.scrolled) requestAnimationFrame(() => scrollRef.current?.scrollTo({ y: SCROLL_Y, animated: false }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const buttonsOpacity = dim.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   const scrollTo = useCallback((y: number) => {
@@ -99,11 +171,69 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
 
   const showTab = useCallback(
     (id: TabId) => {
+      if (restoringRef.current) return; // focus is on its way back to a card
       setTab(id);
       scrollTo(SCROLL_Y);
     },
     [scrollTo],
   );
+
+  // Back from the open tabs: back to the initial state (tabs closed, a button focused).
+  // Back from the initial state is left to the navigator.
+  const resetToInitial = useCallback(() => {
+    lastCardRef.current = null;
+    scrollTo(0);
+    setTimeout(() => initialButtonRef.current?.focus(), 30);
+    setTimeout(() => {
+      if (!scrolledRef.current) initialButtonRef.current?.focus();
+    }, 250);
+  }, [scrollTo]);
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!scrolledRef.current) return false;
+        resetToInitial();
+        return true;
+      });
+      return () => sub.remove();
+    }, [resetToInitial]),
+  );
+
+  // Coming back from a page opened through "Others also watched": focus the card you left
+  // (retrying while the screen transition settles, like Browse does).
+  useFocusEffect(
+    useCallback(() => {
+      const id = lastCardRef.current;
+      if (!id) return undefined;
+      restoringRef.current = true;
+      cardLandedRef.current = false;
+      const timers = [0, 150, 400, 800, 1400].map(delay =>
+        setTimeout(() => {
+          if (!cardLandedRef.current) cardNodes.get(id)?.focus();
+        }, delay),
+      );
+      const done = setTimeout(() => {
+        restoringRef.current = false;
+      }, 2000);
+      return () => {
+        timers.forEach(clearTimeout);
+        clearTimeout(done);
+        restoringRef.current = false;
+      };
+    }, [cardNodes]),
+  );
+  const registerCard = useCallback(
+    (id: string, node: View | null) => {
+      if (node) cardNodes.set(id, node);
+      else cardNodes.delete(id);
+    },
+    [cardNodes],
+  );
+  const handleFocusCard = useCallback(() => {
+    cardLandedRef.current = true;
+    restoringRef.current = false;
+    scrollTo(SCROLL_Y); // a card is only reachable with the tabs open
+  }, [scrollTo]);
 
   // This title as a poster card: what Continue Watching and My List save.
   const savedItem = useMemo<LaneItem>(
@@ -144,10 +274,21 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   }, [mediaType, tmdbId]);
   const handleToggleList = useCallback(() => useWatchlist.getState().toggle(savedItem), [savedItem]);
 
-  const toTop = useCallback(() => scrollTo(0), [scrollTo]);
+  const toTop = useCallback(() => {
+    if (restoringRef.current) return;
+    scrollTo(0);
+  }, [scrollTo]);
+  const onButtonFocus = (key: string) => () => {
+    setLastButton(key);
+    toTop();
+  };
+  const buttonDestination = lastButton ? buttonNodes.get(lastButton) : undefined;
+  const tabDestination = tabNodes.get(tab);
 
   const openRecommendation = useCallback(
     (r: Recommendation) => {
+      lastCardRef.current = cardId(r);
+      savedViews.set(route.key, { tab, scrolled: scrolledRef.current, lastCard: cardId(r) });
       navigation.push('Details', {
         tmdbId: r.tmdbId,
         mediaType: r.mediaType,
@@ -155,7 +296,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
         playback: { type: 'providers' },
       });
     },
-    [navigation],
+    [navigation, route.key, tab],
   );
 
   const backdrop = data ? backdropUrl(data.backdropPath) : null;
@@ -171,6 +312,12 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
     }
   }
 
+  // Ready = details are in (or failed) and the images they point to have loaded (or failed).
+  const ready = (gaveUp || (!isPending && (!backdrop || backdropLoaded) && (!logo || logoLoaded) && (scrimLoaded || scrimWaited)));
+  useEffect(() => {
+    if (ready) Animated.timing(reveal, { toValue: 1, duration: REVEAL_FADE_MS, useNativeDriver: true }).start();
+  }, [ready, reveal]);
+
   const starring = data ? data.cast.slice(0, 3).map(c => c.name).join(', ') : '';
   const meta = data ? buildMeta(data) : mediaType === 'movie' ? 'Movie' : 'TV series';
 
@@ -183,175 +330,209 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
       trapFocusLeft
       trapFocusRight
     >
-      {/* Fixed layers behind the page: backdrop, scrims, and the scrolled-state dimmer. */}
-      {backdrop && (
+      <Animated.View style={[styles.fill, { opacity: reveal }]}>
+        {/* Fixed layers behind the page: backdrop, scrims, and the scrolled-state dimmer. */}
+        {backdrop && (
+          <Image
+            aria-label={`${title} backdrop`}
+            source={{ uri: backdrop }}
+            style={styles.fill}
+            resizeMode="cover"
+            onLoad={() => setBackdropLoaded(true)}
+            onError={() => setBackdropLoaded(true)}
+            testID="details-backdrop"
+          />
+        )}
+        {/* One baked scrim (left + bottom + radial), screen-proportioned and drawn with
+          cover: Vega ignores resizeMode="stretch", so tiny stretched gradients don't work. */}
         <Image
-          aria-label={`${title} backdrop`}
-          source={{ uri: backdrop }}
+          aria-label="TODO"
+          source={require('../../../assets/image/scrim.png')}
           style={styles.fill}
           resizeMode="cover"
-          testID="details-backdrop"
+          onLoad={() => setScrimLoaded(true)}
+          onError={() => setScrimLoaded(true)}
         />
-      )}
-      {/* One baked scrim (left + bottom + radial), screen-proportioned and drawn with
-          cover: Vega ignores resizeMode="stretch", so tiny stretched gradients don't work. */}
-      <Image source={require('../../../assets/image/scrim.png')} style={styles.fill} resizeMode="cover" />
-      <Animated.View pointerEvents="none" style={[styles.fill, styles.dimmer, { opacity: dim }]} />
+        <Animated.View pointerEvents="none" style={[styles.fill, styles.dimmer, { opacity: dim }]} />
 
-      <ScrollView
-        ref={scrollRef}
-        style={styles.fill}
-        scrollEnabled={false} // focus moves the page; the remote never drags it
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.hero} testID="details-hero">
-          <View style={styles.info}>
-          <View style={styles.logoSlot}>
-          {logo ? (
-            <Image
-              aria-label={title}
-              source={{ uri: logo.uri }}
-              style={{ width: logo.width, height: logo.height }}
-              resizeMode="contain"
-              testID="details-logo"
-            />
-          ) : (
-            // Title comes from the route params, so it's on screen instantly.
-            <Text style={styles.title} numberOfLines={2} testID="details-title">
-              {title}
-            </Text>
-          )}
-          </View>
-
-          {isFree && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>FREE TO WATCH</Text>
-            </View>
-          )}
-
-          <View style={styles.metaRow}>
-            {data?.certification ? (
-              <View style={styles.chip} testID="details-certification">
-                <Text style={styles.chipText}>{data.certification}</Text>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.fill}
+          scrollEnabled={false} // focus moves the page; the remote never drags it
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.hero} testID="details-hero">
+            <View style={styles.info}>
+              <View style={styles.logoSlot}>
+                {logo ? (
+                  <Image
+                    aria-label={title}
+                    source={{ uri: logo.uri }}
+                    style={{ width: logo.width, height: logo.height }}
+                    resizeMode="contain"
+                    onLoad={() => setLogoLoaded(true)}
+                    onError={() => setLogoLoaded(true)}
+                    testID="details-logo"
+                  />
+                ) : (
+                  // Title comes from the route params, so it's on screen instantly.
+                  <Text style={styles.title} numberOfLines={2} testID="details-title">
+                    {title}
+                  </Text>
+                )}
               </View>
-            ) : null}
-            <Text style={styles.meta} testID="details-meta">
-              {meta}
-            </Text>
-            {isPending && <ActivityIndicator size="small" color={colors.textDim} />}
-          </View>
 
-          {!isFree && data && (
-            <Text style={styles.availability} numberOfLines={1} testID="details-availability">
-              {availabilityLine(data.providers)}
-            </Text>
-          )}
+              {isFree && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>FREE TO WATCH</Text>
+                </View>
+              )}
 
-          {data && data.overview !== '' && (
-            <Text style={styles.overview} numberOfLines={4} testID="details-overview">
-              {data.overview}
-            </Text>
-          )}
+              <View style={styles.metaRow}>
+                {data?.certification ? (
+                  <View style={styles.chip} testID="details-certification">
+                    <Text style={styles.chipText}>{data.certification}</Text>
+                  </View>
+                ) : null}
+                <Text style={styles.meta} testID="details-meta">
+                  {meta}
+                </Text>
+              </View>
 
-          {starring !== '' && (
-            // Sibling Texts, not nested: nested <Text> is unreliable on Vega.
-            <View style={styles.starringRow} testID="details-starring">
-              <Text style={styles.starringLabel}>Starring:</Text>
-              <Text style={styles.starring} numberOfLines={1}>
-                {starring}
-              </Text>
+              {!isFree && data && (
+                <Text style={styles.availability} numberOfLines={1} testID="details-availability">
+                  {availabilityLine(data.providers)}
+                </Text>
+              )}
+
+              {data && data.overview !== '' && (
+                <Text style={styles.overview} numberOfLines={4} testID="details-overview">
+                  {data.overview}
+                </Text>
+              )}
+
+              {starring !== '' && (
+                // Sibling Texts, not nested: nested <Text> is unreliable on Vega.
+                <View style={styles.starringRow} testID="details-starring">
+                  <Text style={styles.starringLabel}>Starring:</Text>
+                  <Text style={styles.starring} numberOfLines={1}>
+                    {starring}
+                  </Text>
+                </View>
+              )}
+
+              {isError && (
+                <Text style={styles.errorNote} testID="details-error">
+                  Couldn't load details.
+                  {__DEV__ ? `  (${error.message})` : ''}
+                </Text>
+              )}
+
             </View>
-          )}
 
-          {isError && (
-            <Text style={styles.errorNote} testID="details-error">
-              Couldn't load details.
-              {__DEV__ ? `  (${error.message})` : ''}
-            </Text>
-          )}
-
+            {/* Fades out while the tabs are scrolled up (focus on a button scrolls back down and
+              brings it back, so they stay reachable with Up). */}
+            <Animated.View style={[styles.buttons, { opacity: buttonsOpacity }]}>
+              <TVFocusGuideView destinations={buttonDestination ? [buttonDestination] : []}>
+              <View style={styles.buttonRow}>
+              {isFree && saved && (
+                <>
+                  <FocusableButton
+                    label={`Resume ${formatTime(resumeAt(saved.positionSec))}`}
+                    variant="primary"
+                    testID="details-resume"
+                    buttonRef={buttonRef('resume')}
+                    hasTVPreferredFocus
+                    onFocus={onButtonFocus('resume')}
+                    onPress={handleResume}
+                  />
+                  <FocusableButton label="Start over" buttonRef={buttonRef('startOver')} testID="details-start-over" onFocus={onButtonFocus('startOver')} onPress={handleStartOver} />
+                  <FocusableButton
+                    label="Remove from Continue Watching"
+                    buttonRef={buttonRef('reset')}
+                    testID="details-reset-progress"
+                    onFocus={onButtonFocus('reset')}
+                    onPress={handleResetProgress}
+                  />
+                </>
+              )}
+              {isFree && !saved && (
+                <FocusableButton
+                  label="Play"
+                  variant="primary"
+                  testID="details-play"
+                  buttonRef={buttonRef('play')}
+                    hasTVPreferredFocus
+                  onFocus={onButtonFocus('play')}
+                  onPress={handlePlay}
+                />
+              )}
+              <FocusableButton
+                label={inList ? 'In My List' : 'Add to My List'}
+                // Non-free titles have nothing else to press here, so this takes focus first.
+                {...(isFree ? {} : { variant: 'primary' as const, hasTVPreferredFocus: true })}
+                buttonRef={buttonRef('list')}
+                testID="details-my-list"
+                onFocus={onButtonFocus('list')}
+                onPress={handleToggleList}
+              />
+            </View>
+              </TVFocusGuideView>
+            </Animated.View>
           </View>
 
-          {/* Fades out while the tabs are scrolled up (focus on a button scrolls back down and
-              brings it back, so they stay reachable with Up). */}
-          <Animated.View style={[styles.buttons, { opacity: buttonsOpacity }]}>
-            {isFree && saved && (
-              <>
-                <FocusableButton
-                  label={`Resume ${formatTime(resumeAt(saved.positionSec))}`}
-                  variant="primary"
-                  testID="details-resume"
-                  hasTVPreferredFocus
-                  onFocus={toTop}
-                  onPress={handleResume}
-                />
-                <FocusableButton label="Start over" testID="details-start-over" onFocus={toTop} onPress={handleStartOver} />
-                <FocusableButton
-                  label="Remove from Continue Watching"
-                  testID="details-reset-progress"
-                  onFocus={toTop}
-                  onPress={handleResetProgress}
-                />
-              </>
-            )}
-            {isFree && !saved && (
-              <FocusableButton
-                label="Play"
-                variant="primary"
-                testID="details-play"
-                hasTVPreferredFocus
-                onFocus={toTop}
-                onPress={handlePlay}
+          <View style={styles.tabRow}>
+            <TVFocusGuideView style={styles.tabGuide} destinations={tabDestination ? [tabDestination] : []}>
+            <View style={styles.tabRowInner}>
+            {!isFree && (
+              <DetailsTab
+                label="WHERE TO WATCH"
+                active={tab === 'where'}
+                onFocus={() => showTab('where')}
+                testID="details-tab-where"
+                tabRef={tabRef('where')}
               />
             )}
-            <FocusableButton
-              label={inList ? 'In My List' : 'Add to My List'}
-              // Non-free titles have nothing else to press here, so this takes focus first.
-              {...(isFree ? {} : { variant: 'primary' as const, hasTVPreferredFocus: true })}
-              testID="details-my-list"
-              onFocus={toTop}
-              onPress={handleToggleList}
-            />
-          </Animated.View>
-        </View>
-
-        <View style={styles.tabRow}>
-          {!isFree && (
             <DetailsTab
-              label="WHERE TO WATCH"
-              active={tab === 'where'}
-              onFocus={() => showTab('where')}
-              testID="details-tab-where"
+              label="CAST & CREW"
+              active={tab === 'cast'}
+              onFocus={() => showTab('cast')}
+              testID="details-tab-cast"
+                tabRef={tabRef('cast')}
             />
-          )}
-          <DetailsTab
-            label="CAST & CREW"
-            active={tab === 'cast'}
-            onFocus={() => showTab('cast')}
-            testID="details-tab-cast"
-          />
-          <DetailsTab
-            label="OTHERS ALSO WATCHED"
-            active={tab === 'also'}
-            onFocus={() => showTab('also')}
-            testID="details-tab-also"
-          />
-        </View>
+            <DetailsTab
+              label="OTHERS ALSO WATCHED"
+              active={tab === 'also'}
+              onFocus={() => showTab('also')}
+              testID="details-tab-also"
+                tabRef={tabRef('also')}
+            />
+          </View>
+            </TVFocusGuideView>
+          </View>
 
-        <View style={styles.panel}>
-          {tab === 'where' && !isFree && data && <WhereToWatchPanel providers={data.providers} />}
-          {tab === 'cast' && data && <CastCrewPanel details={data} />}
-          {tab === 'also' && data && (
-            <AlsoWatchedPanel items={data.recommendations} onOpen={openRecommendation} />
-          )}
-        </View>
-      </ScrollView>
+          <View style={styles.panel}>
+            <PanelFocusContext.Provider value={scrolled}>
+            {tab === 'where' && !isFree && data && <WhereToWatchPanel providers={data.providers} />}
+            {tab === 'cast' && data && <CastCrewPanel details={data} />}
+            {tab === 'also' && data && (
+              <AlsoWatchedPanel
+                items={data.recommendations}
+                onOpen={openRecommendation}
+                registerCard={registerCard}
+                onFocusCard={handleFocusCard}
+              />
+            )}
+            </PanelFocusContext.Provider>
+          </View>
+        </ScrollView>
 
-      {/* Small title pinned to the top once the hero has scrolled away. */}
-      <Animated.View pointerEvents="none" style={[styles.pinned, { opacity: dim }]}>
-        <Text style={styles.pinnedTitle} numberOfLines={1}>
-          {title}
-        </Text>
+        {/* Small title pinned to the top once the hero has scrolled away. */}
+        <Animated.View pointerEvents="none" style={[styles.pinned, { opacity: dim }]}>
+          <Text style={styles.pinnedTitle} numberOfLines={1}>
+            {title}
+          </Text>
+        </Animated.View>
       </Animated.View>
     </TVFocusGuideView>
   );
@@ -462,6 +643,12 @@ const styles = StyleSheet.create({
     marginBottom: px(16),
   },
   // Pinned to the bottom of the hero, just above the tab row.
+  buttonRow: {
+    flexDirection: 'row',
+    gap: px(24),
+  },
+  tabGuide: { flex: 1 },
+  tabRowInner: { flexDirection: 'row' },
   buttons: {
     position: 'absolute',
     left: SAFE_X,
