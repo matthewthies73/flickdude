@@ -23,7 +23,7 @@ export type TmdbSource = {
 };
 
 // Hand-picked or Archive-matched items, resolved ahead of time by
-// FlickDude/scripts/build-fallback.mjs and bundled in data/curated.json.
+// vega/scripts/build-fallback.mjs and bundled in data/curated.json.
 // The Worker can't resolve these itself: matching needs ~100 requests per lane.
 export type CuratedSource = { kind: 'curated' };
 

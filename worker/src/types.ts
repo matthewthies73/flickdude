@@ -1,5 +1,5 @@
 // worker/src/types.ts
-// The response contract. It mirrors FlickDude/src/types/curation.ts (the app
+// The response contract. It mirrors vega/src/types/curation.ts (the app
 // validates responses with Zod there), so change both together.
 
 import type { MediaType } from './reshape';

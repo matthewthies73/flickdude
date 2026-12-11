@@ -5,6 +5,8 @@ import { reshape, type MediaType } from './reshape';
 import { isScreenId } from './screens';
 import { AskError, MAX_ASK_LENGTH, runAsk } from './ask';
 import { cleanQuery, shapeSearch } from './search';
+import { shapeSeason, type EpisodeMap } from './seasons';
+import episodeMap from './data/episodes.json';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const ONE_DAY = 86400;
@@ -66,6 +68,32 @@ async function handleTitle(mediaType: MediaType, id: number, env: Env): Promise<
   }
 
   return json(reshape(mediaType, id, raw), 200, ONE_DAY);
+}
+
+// GET /v1/title/tv/<id>/season/<n>
+const SEASON_ROUTE = /^\/v1\/title\/tv\/(\d+)\/season\/(\d+)$/;
+
+async function handleSeason(id: number, season: number, env: Env): Promise<Response> {
+  let upstream: Response;
+  try {
+    upstream = await fetch(`${TMDB_BASE}/tv/${id}/season/${season}?language=en-US`, {
+      headers: { Authorization: `Bearer ${env.TMDB_TOKEN}`, Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+      cf: { cacheTtl: ONE_DAY, cacheEverything: true },
+    });
+  } catch {
+    return error(502, 'Upstream request failed');
+  }
+  if (upstream.status === 404) return error(404, 'Season not found');
+  if (!upstream.ok) return error(502, 'Upstream error');
+
+  let raw: unknown;
+  try {
+    raw = await upstream.json();
+  } catch {
+    return error(502, 'Upstream returned invalid JSON');
+  }
+  return json(shapeSeason(id, season, raw, episodeMap as EpisodeMap), 200, ONE_DAY);
 }
 
 // GET /v1/screens/<name> and the alias GET /v1/home
@@ -192,6 +220,14 @@ export default {
     const { pathname, searchParams } = new URL(request.url);
 
     if (request.method !== 'GET') return error(405, 'Method not allowed');
+
+    const seasonMatch = SEASON_ROUTE.exec(pathname);
+    if (seasonMatch) {
+      const id = Number(seasonMatch[1]);
+      const season = Number(seasonMatch[2]);
+      if (!Number.isSafeInteger(id) || id <= 0 || season <= 0 || season > 100) return error(400, 'Invalid id or season');
+      return handleSeason(id, season, env);
+    }
 
     const title = TITLE_ROUTE.exec(pathname);
     if (title) {

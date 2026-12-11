@@ -44,6 +44,8 @@ export type Providers = {
   buy: Provider[];
 };
 
+export type SeasonSummary = { number: number; name: string; episodeCount: number };
+
 export type TitleDetails = {
   schemaVersion: 1;
   tmdbId: number;
@@ -53,6 +55,8 @@ export type TitleDetails = {
   overview: string;
   runtimeMinutes: number | null;
   seasons: number | null;
+  /** TV: the seasons to pick from (specials, season 0, are left out). */
+  seasonList: SeasonSummary[];
   genres: string[];
   backdropPath: string | null;
   posterPath: string | null;
@@ -212,6 +216,7 @@ export function reshape(
     overview: str(raw.overview) ?? '',
     runtimeMinutes: runtime,
     seasons: isMovie ? null : num(raw.number_of_seasons),
+    seasonList: isMovie ? [] : seasonListOf(raw),
     genres,
     backdropPath: str(raw.backdrop_path),
     posterPath: str(raw.poster_path),
@@ -224,4 +229,17 @@ export function reshape(
     recommendations: recommendationsOf(mediaType, raw),
     providers: providersOf(raw),
   };
+}
+
+// TV: the real seasons (number 1 and up, with episodes), in order.
+export function seasonListOf(raw: any): SeasonSummary[] {
+  const list: unknown[] = Array.isArray(raw?.seasons) ? raw.seasons : [];
+  const out: SeasonSummary[] = [];
+  for (const s of list as any[]) {
+    const number = num(s?.season_number);
+    const episodeCount = num(s?.episode_count);
+    if (number === null || number < 1 || episodeCount === null || episodeCount < 1) continue;
+    out.push({ number, name: str(s?.name) ?? `Season ${number}`, episodeCount });
+  }
+  return out.sort((a, b) => a.number - b.number);
 }
