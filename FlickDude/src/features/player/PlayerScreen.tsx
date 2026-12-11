@@ -4,9 +4,10 @@
 // Flow: ask the Worker which file to play -> create a VideoPlayer, initialize() it,
 // set src, play() -> render KeplerVideoView with that player. The view's built-in
 // controls trapped focus on their speed menu, so they're off and PlayerControls draws
-// the transport bar. We also handle loading, error and "ended".
+// the bottom bar and PlayerIcons the center play/pause icon and the skip flashes. We also
+// handle loading, error and "ended".
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, StyleSheet, Text, View, type ViewProps } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Pressable, StyleSheet, Text, View, type ViewProps } from 'react-native';
 import { useTVEventHandler } from '@amazon-devices/react-native-kepler';
 import { KeplerVideoView, VideoPlayer } from '@amazon-devices/react-native-w3cmedia';
 import type { PlayerScreenProps } from '../../navigation/types';
@@ -15,6 +16,8 @@ import { px, SAFE_X, SAFE_Y } from '../../theme/layout';
 import { colors } from '../../theme/colors';
 import { useArchiveStream } from './hooks/useArchiveStream';
 import { PlayerControls } from './PlayerControls';
+import { PlayPauseIcon, SeekFlash, type SeekSignal } from './PlayerIcons';
+import { advanceScrub, HOLD_GAP_MS, SCRUB_AFTER_MS, SCRUB_IDLE_MS } from './scrub';
 import { useProgress } from '../../stores/progress';
 
 // The package's types leave `style` off KeplerVideoView's props, but Amazon's own
@@ -53,6 +56,19 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
   const barVisible = useRef(true);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pausedRef = useRef(false);
+  // The video surface and the progress bar are the two focusable things.
+  const surfaceRef = useRef<View>(null);
+  const progressRef = useRef<View>(null);
+  const [barFocused, setBarFocused] = useState(false);
+  const barFocusedRef = useRef(false);
+  // Where the last skip is heading. The player takes a moment to seek, and until it lands its
+  // clock still reports the old time; showing that makes the indicator jump back and forth.
+  // While a seek is pending we show (and skip from) this target instead.
+  const pendingSeek = useRef<number | null>(null);
+  const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set while the user is scrubbing (holding Left/Right on the bar, or rewind / fast-forward).
+  const scrubRef = useRef<{ target: number; last: number; wasPlaying: boolean } | null>(null);
+  const [scrubTarget, setScrubTarget] = useState<number | null>(null);
 
   const fadeBar = useCallback(
     (visible: boolean) => {
@@ -67,7 +83,9 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     if (!barVisible.current) fadeBar(true);
     hideTimer.current = setTimeout(() => {
-      if (!pausedRef.current) fadeBar(false);
+      if (pausedRef.current || scrubRef.current) return;
+      fadeBar(false);
+      surfaceRef.current?.focus(); // hidden bar: focus goes back to the video
     }, HIDE_AFTER_MS);
   }, [fadeBar]);
 
@@ -128,7 +146,14 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
       setPaused(true);
       save();
     };
-    const onTime = () => setPosition(video.currentTime);
+    const onTime = () => {
+      const target = pendingSeek.current;
+      if (target !== null) {
+        if (Math.abs(video.currentTime - target) > 2) return; // still on its way: ignore the old clock
+        pendingSeek.current = null; // landed
+      }
+      setPosition(video.currentTime);
+    };
     const onDuration = () => {
       const d = video.duration;
       if (Number.isFinite(d) && d > 0) setDuration(d);
@@ -227,38 +252,181 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
     }
   }, [player]);
 
-  const doSeekBy = useCallback(
+  // Jump to `seconds`, and hold that as the shown time until the player catches up.
+  const seekTo = useCallback(
     (seconds: number) => {
       if (!player) return;
       const end = duration > 0 ? duration : Number.MAX_SAFE_INTEGER;
-      player.currentTime = Math.min(Math.max(0, player.currentTime + seconds), end);
-      setPosition(player.currentTime);
+      const target = Math.min(Math.max(0, seconds), end);
+      player.currentTime = target;
+      pendingSeek.current = target;
+      if (pendingTimer.current) clearTimeout(pendingTimer.current);
+      pendingTimer.current = setTimeout(() => (pendingSeek.current = null), 2000); // never stuck
+      setPosition(target);
     },
     [player, duration],
   );
-
-  // On-screen buttons: while the bar is hidden, the first press only brings it back.
-  const guarded = useCallback(
-    (action: () => void) => {
-      const wasVisible = barVisible.current;
-      revealBar();
-      if (wasVisible) action();
+  const doSeekBy = useCallback(
+    (seconds: number) => {
+      if (!player) return;
+      seekTo((pendingSeek.current ?? player.currentTime) + seconds); // chain from the target
     },
-    [revealBar],
+    [player, seekTo],
   );
-  const togglePlay = useCallback(() => guarded(doTogglePlay), [guarded, doTogglePlay]);
-  const seekBy = useCallback((seconds: number) => guarded(() => doSeekBy(seconds)), [guarded, doSeekBy]);
 
-  // The remote's own Play/Pause, Rewind and Fast-forward keys. These act at once (even
-  // with the bar hidden) and also bring the bar back so you can see where you are.
-  // Only the key-down is used; holding a key repeats key-downs, which keeps seeking.
-  // (The D-pad and Back are not handled here: Vega keeps their default behavior.)
+  // Left / Right (and the remote's rewind / fast-forward keys): skip, and flash an icon.
+  const [seekSignal, setSeekSignal] = useState<SeekSignal | null>(null);
+  const seekCount = useRef(0);
+  const skip = useCallback(
+    (direction: 1 | -1) => {
+      revealBar();
+      doSeekBy(direction * SEEK_STEP_SECONDS);
+      seekCount.current += 1;
+      setSeekSignal({ dir: direction > 0 ? 'forward' : 'back', id: seekCount.current, seconds: SEEK_STEP_SECONDS });
+    },
+    [revealBar, doSeekBy],
+  );
+  // --- Scrubbing: hold Left/Right on the progress bar, or the remote's rewind / fast-forward ---
+  // A tap skips 10 s. Holding past SCRUB_AFTER_MS switches to scrubbing: playback pauses, a
+  // target time moves faster the longer the key is held (scrub.ts), and letting go jumps there
+  // and resumes if it was playing. The video itself is only touched at the end.
+  const hold = useRef<{ dir: 1 | -1; startedAt: number; lastAt: number } | null>(null);
+  const scrubIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const endScrub = useCallback(
+    (commit: boolean) => {
+      if (scrubIdleTimer.current) clearTimeout(scrubIdleTimer.current);
+      scrubIdleTimer.current = null;
+      hold.current = null;
+      const scrub = scrubRef.current;
+      if (!scrub || !player) return;
+      scrubRef.current = null;
+      setScrubTarget(null);
+      if (commit) seekTo(scrub.target);
+      if (scrub.wasPlaying) player.play().catch(() => undefined);
+      revealBar();
+    },
+    [player, seekTo, revealBar],
+  );
+
+  const handleDirection = useCallback(
+    (dir: 1 | -1, action: number, canScrub: boolean) => {
+      if (!player) return;
+      if (action === 1) {
+        endScrub(true); // key released
+        hold.current = null;
+        return;
+      }
+      const now = Date.now();
+      let h = hold.current;
+      const first = !h || h.dir !== dir || now - h.lastAt > HOLD_GAP_MS;
+      if (first) {
+        if (scrubRef.current) endScrub(true);
+        h = { dir, startedAt: now, lastAt: now };
+      } else if (h) {
+        h.lastAt = now;
+      }
+      hold.current = h;
+      const held = h ? now - h.startedAt : 0;
+
+      if (!canScrub) {
+        skip(dir); // on the video itself every press is a 10 s skip
+        return;
+      }
+      if (first) {
+        skip(dir); // the first press is a plain skip; scrubbing only starts if it is held
+      } else if (held >= SCRUB_AFTER_MS) {
+        revealBar();
+        let scrub = scrubRef.current;
+        if (!scrub) {
+          scrub = { target: pendingSeek.current ?? player.currentTime, last: now, wasPlaying: !player.paused };
+          scrubRef.current = scrub;
+          if (scrub.wasPlaying) player.pause();
+        }
+        scrub.target = advanceScrub(scrub.target, dir, held, now - scrub.last, duration);
+        scrub.last = now;
+        setScrubTarget(scrub.target);
+        // If the key-up never arrives, end the scrub when the key events stop.
+        if (scrubIdleTimer.current) clearTimeout(scrubIdleTimer.current);
+        scrubIdleTimer.current = setTimeout(() => endScrub(true), SCRUB_IDLE_MS);
+      }
+    },
+    [player, duration, skip, endScrub, revealBar],
+  );
+
+  // The center button: pause / play at once (the bar comes up with it). While scrubbing it
+  // jumps to the scrub target instead.
+  const pressCenter = useCallback(() => {
+    if (scrubRef.current) {
+      endScrub(true);
+      return;
+    }
+    revealBar();
+    doTogglePlay();
+  }, [revealBar, doTogglePlay, endScrub]);
+
+  useEffect(
+    () => () => {
+      if (scrubIdleTimer.current) clearTimeout(scrubIdleTimer.current);
+      if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    },
+    [],
+  );
+
+  // Back: scrubbing -> cancel it. Bar hidden -> only bring the bar up. Bar showing -> leave the
+  // player (back to wherever we came from, normally Details). Not while the error screen is
+  // up: there Back just leaves.
+  const canHandleBackRef = useRef(false);
+  canHandleBackRef.current = player !== null && phase !== 'failed' && !stream.isError;
+  const endScrubRef = useRef(endScrub);
+  endScrubRef.current = endScrub;
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!canHandleBackRef.current) return false;
+      if (scrubRef.current) {
+        endScrubRef.current(false);
+        return true;
+      }
+      if (!barVisible.current) {
+        revealBar();
+        return true;
+      }
+      return false; // the navigator goes back
+    });
+    return () => sub.remove();
+  }, [revealBar]);
+
+  // Remote keys. Down / Up move focus between the video and the progress bar (the bar comes up
+  // first if it is hidden). Left / Right and the remote's rewind / fast-forward skip or scrub;
+  // the D-pad only scrubs while the progress bar has focus. The remote's Play/Pause acts at once.
+  // Key-down repeats while a key is held; key-up (action 1) ends a scrub.
   useTVEventHandler(event => {
-    if (!player || (event.eventKeyAction !== undefined && event.eventKeyAction !== 0)) return;
-    if (__DEV__) console.log(`[player] remote key: ${event.eventType} (action ${event.eventKeyAction})`);
+    if (!player) return;
+    const action = event.eventKeyAction ?? 0;
+    if (__DEV__ && action === 0) console.log(`[player] remote key: ${event.eventType} (action ${event.eventKeyAction})`);
     // Event names vary by remote and OS build ('playpause', 'play_pause', 'playPause'...),
     // so compare them lowercased with punctuation removed.
     const type = String(event.eventType ?? '').toLowerCase().replace(/[^a-z]/g, '');
+    switch (type) {
+      case 'left':
+        handleDirection(-1, action, barFocusedRef.current);
+        return;
+      case 'right':
+        handleDirection(1, action, barFocusedRef.current);
+        return;
+      case 'rewind':
+      case 'skipbackward':
+      case 'mediarewind':
+        handleDirection(-1, action, true);
+        return;
+      case 'forward':
+      case 'fastforward':
+      case 'skipforward':
+      case 'mediafastforward':
+        handleDirection(1, action, true);
+        return;
+    }
+    if (action !== 0) return;
     switch (type) {
       case 'playpause':
       case 'play':
@@ -266,21 +434,15 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
       case 'mediaplaypause':
       case 'mediaplay':
       case 'mediapause':
-        revealBar();
-        doTogglePlay();
+        pressCenter();
         break;
-      case 'rewind':
-      case 'skipbackward':
-      case 'mediarewind':
+      case 'down':
         revealBar();
-        doSeekBy(-SEEK_STEP_SECONDS);
+        progressRef.current?.focus();
         break;
-      case 'forward':
-      case 'fastforward':
-      case 'skipforward':
-      case 'mediafastforward':
+      case 'up':
+        if (barFocusedRef.current) surfaceRef.current?.focus();
         revealBar();
-        doSeekBy(SEEK_STEP_SECONDS);
         break;
     }
   });
@@ -322,22 +484,47 @@ export function PlayerScreen({ route, navigation }: PlayerScreenProps) {
         />
       )}
 
+      {/* The one focusable thing: it keeps focus (and so the remote's keys) in the player,
+          and the center button presses it. */}
+      <Pressable
+        ref={surfaceRef}
+        style={StyleSheet.absoluteFill}
+        hasTVPreferredFocus
+        onPress={pressCenter}
+        aria-label={paused ? 'Play' : 'Pause'}
+        testID="player-surface"
+      />
+
       {player && phase !== 'starting' && (
-        <PlayerControls
-          opacity={barOpacity}
-          paused={paused}
-          position={position}
-          duration={duration}
-          seekStep={SEEK_STEP_SECONDS}
-          onTogglePlay={togglePlay}
-          onSeekBy={seekBy}
-          onUse={revealBar}
-        />
+        <>
+          <PlayerControls
+            opacity={barOpacity}
+            position={scrubTarget ?? position}
+            duration={duration}
+            scrubbing={scrubTarget !== null}
+            focused={barFocused}
+            barRef={progressRef}
+            onFocus={() => {
+              barFocusedRef.current = true;
+              setBarFocused(true);
+              revealBar();
+            }}
+            onBlur={() => {
+              barFocusedRef.current = false;
+              setBarFocused(false);
+            }}
+            onPress={pressCenter}
+          />
+          <Animated.View pointerEvents="none" style={[styles.centerIcon, { opacity: barOpacity }]}>
+            {scrubTarget === null && (phase === 'playing' || paused) ? <PlayPauseIcon paused={paused} /> : null}
+          </Animated.View>
+          <SeekFlash signal={seekSignal} />
+        </>
       )}
 
       {showSpinner && (
         <View style={styles.overlay} pointerEvents="none" testID="player-loading">
-          <ActivityIndicator size="large" color={colors.accent} />
+          <ActivityIndicator size="large" color={colors.accent} style={styles.spinner} />
           {phase === 'starting' && <Text style={styles.loadingTitle}>{title}</Text>}
         </View>
       )}
@@ -352,6 +539,13 @@ const styles = StyleSheet.create({
   },
   video: {
     flex: 1,
+  },
+  // The native "large" spinner is far too big at this screen scale; shrink it (no size prop on Vega).
+  spinner: { transform: [{ scale: 0.5 }] },
+  centerIcon: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
