@@ -7,7 +7,6 @@ import { ActivityIndicator, Dimensions, StyleSheet, Text, View } from 'react-nat
 import { useFocusEffect } from '@amazon-devices/react-navigation__native';
 import {
   Carousel,
-  type CarouselDataChange,
   type CarouselRef,
   type CarouselRenderInfo,
   type CarouselSelectionChangeEvent,
@@ -16,7 +15,6 @@ import type { Lane, LaneItem } from '../../types/curation';
 import { useHome } from './hooks/useHome';
 import { useLocalLanes } from './hooks/useLocalLanes';
 import { ContentRow } from './ContentRow';
-import { diffKeys } from './carouselDiff';
 import { cardKey, fallbackCandidates, type FocusInfo } from './focusRestore';
 import { prefetchTitleSoon } from '../details/prefetch';
 import { applyFreeFilter } from '../../lib/freeOnly';
@@ -143,19 +141,29 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
     }, [laneRefs, cardNodes]),
   );
 
-  // The Carousel redraws only what it is told changed. When lanes come or go (My List appears
-  // after you add a title, Continue Watching comes and goes) or a lane's items change, say so.
-  const shownRef = useRef<{ keys: string[]; items: Map<string, LaneItem[]> } | null>(null);
-  useEffect(() => {
-    const keys = lanes.map(l => l.id);
-    const items = new Map(lanes.map(l => [l.id, l.items] as const));
-    const prev = shownRef.current;
-    shownRef.current = { keys, items };
-    if (!prev) return;
-    const changed = new Set(keys.filter(k => prev.items.has(k) && prev.items.get(k) !== items.get(k)));
-    const changes = diffKeys(prev.keys, keys, changed);
-    if (changes.length > 0) browseRef.current?.notifyDataChange(changes as CarouselDataChange[]);
-  }, [lanes]);
+  // The device-local lanes (Continue Watching, My List) come and go, and their cards change, while another
+  // screen (Details, the Player) is on top. Patching the Carousel for that left lanes duplicated and
+  // half drawn, so when the lanes or those cards change the whole list is rebuilt (the key below) and
+  // you are taken to the TOP: that is where those lanes are added and removed. Focus goes to the first
+  // card when you return (the focus effect above). Server lanes are never part of the key.
+  const laneSetKey = useMemo(
+    () =>
+      lanes
+        .map(l => (l.id.startsWith('local-') ? `${l.id}:${l.items.map(cardKey).join(',')}` : l.id))
+        .join('|'),
+    [lanes],
+  );
+  const shownKeyRef = useRef<string | null>(null);
+  if (shownKeyRef.current !== null && shownKeyRef.current !== laneSetKey) {
+    const first = lanes[0];
+    lastFocusedRef.current = first?.items[0]
+      ? { laneId: first.id, laneIndex: 0, itemKey: cardKey(first.items[0]), itemIndex: 0 }
+      : null;
+  }
+  shownKeyRef.current = laneSetKey;
+  const startLane = 0;
+  // A rebuilt list starts on its first lane, so the header shows.
+  useEffect(() => setShowHeader(true), [laneSetKey]);
 
   // The Carousel gets lanes through an adapter instead of an array.
   const dataAdapter = useMemo(
@@ -179,6 +187,7 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
         registerLane={registerLane}
         registerCard={registerCard}
         preferInitialFocus={preferInitialFocus}
+        startIndex={lastFocusedRef.current?.laneId === item.id ? lastFocusedRef.current.itemIndex : 0}
       />
     ),
     [handlePressItem, handleFocusItem, registerLane, registerCard, preferInitialFocus],
@@ -218,6 +227,8 @@ export function BrowseScreen({ navigation }: BrowseScreenProps) {
   return (
     <View style={styles.screen} testID="browse-screen">
       <Carousel<Lane>
+        key={laneSetKey}
+        initialStartIndex={startLane}
         ref={browseRef}
         uniqueId="browse-lanes"
         orientation="vertical"

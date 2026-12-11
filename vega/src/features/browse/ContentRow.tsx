@@ -1,11 +1,10 @@
 // src/features/browse/ContentRow.tsx
 // One lane: its title and a horizontal Carousel of cards. Browse puts these in a vertical
 // Carousel, so each row has an explicit height from its layout (laneLayouts.ts).
-import React, { memo, RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { memo, RefObject, useCallback, useMemo } from 'react';
 import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
-import { diffKeys } from './carouselDiff';
-import { Carousel, type CarouselDataChange, type CarouselRef, type CarouselRenderInfo } from '@amazon-devices/vega-carousel';
+import { Carousel, type CarouselRef, type CarouselRenderInfo } from '@amazon-devices/vega-carousel';
 import type { Lane, LaneItem } from '../../types/curation';
 import { PosterCard } from './PosterCard';
 import { cardKey } from './focusRestore';
@@ -41,9 +40,11 @@ type Props = {
    * only the first time Browse opens (a function so the answer is as of NOW).
    */
   preferInitialFocus?: (() => boolean) | undefined;
+  /** Card to start this lane on. Browse sets it when the list is rebuilt, so the lane you were on is not reset to its first card. */
+  startIndex?: number | undefined;
 };
 
-function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, preferInitialFocus, registerLane, registerCard }: Props) {
+function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, preferInitialFocus, registerLane, registerCard, startIndex }: Props) {
   const layout = layoutFor(lane);
   // The Carousel only draws this many cards at a time. It must cover the cards behind the selected
   // one PLUS a full screen ahead of it, or the right side of the lane goes empty (the default of 8 did).
@@ -72,28 +73,14 @@ function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, p
     (item: LaneItem, node: View | null) => registerCard?.(lane.id, item, node),
     [registerCard, lane.id],
   );
-  // Our own handle too: when this lane's items change the Carousel has to be told.
-  const carouselRef = useRef<CarouselRef<string> | null>(null);
   const handleLaneRef = useCallback(
     (ref: CarouselRef<string> | null) => {
-      carouselRef.current = ref;
       registerLane?.(lane.id, ref);
     },
     [registerLane, lane.id],
   );
-  // The vertical Carousel recycles this row for other lanes as you scroll. The inner Carousel is
-  // keyed by lane (below), so a recycled row starts fresh with the new lane's cards; changes are
-  // only reported for the SAME lane (e.g. a title added to My List).
-  const shown = useRef<{ laneId: string; keys: string[] } | null>(null);
-  useEffect(() => {
-    const keys = lane.items.map(cardKey);
-    const prevShown = shown.current;
-    shown.current = { laneId: lane.id, keys };
-    if (!prevShown || prevShown.laneId !== lane.id) return;
-    const prev = prevShown.keys;
-    const changes = diffKeys(prev, keys);
-    if (changes.length > 0) carouselRef.current?.notifyDataChange(changes as CarouselDataChange[]);
-  }, [lane.id, lane.items]);
+  // The vertical Carousel recycles this row for other lanes as you scroll; the inner Carousel is keyed by
+  // lane (below), so a recycled row starts fresh with the new lane's cards.
 
   const renderItem = useCallback(
     ({ item }: CarouselRenderInfo<RowItem>) =>
@@ -121,6 +108,7 @@ function ContentRowBase({ lane, index, topSpace = 0, onPressItem, onFocusItem, p
       <TVFocusGuideView trapFocusRight>
       <Carousel<RowItem>
         key={lane.id}
+        initialStartIndex={startIndex ?? 0}
         ref={handleLaneRef}
         // uniqueId: nested in Browse's vertical Carousel, so rows are recycled by lane.
         uniqueId={`lane-${lane.id}`}

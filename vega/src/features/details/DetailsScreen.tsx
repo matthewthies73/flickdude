@@ -114,6 +114,10 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const restored = savedViews.get(route.key);
   const [tab, setTab] = useState<TabId>(restored?.tab ?? initialTab);
   const [scrolled, setScrolled] = useState(restored?.scrolled ?? false);
+  // True once focus is inside the open panel (a season, an episode, a card). While a TAB has focus it is
+  // false, and the episode cards cannot take focus: Down from the tabs then reaches the seasons, never
+  // skips over them to an episode.
+  const [inPanel, setInPanel] = useState(false);
   const scrolledRef = useRef(scrolled);
   scrolledRef.current = scrolled;
   // The button that takes focus when the page is in its initial state.
@@ -185,6 +189,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const showTab = useCallback(
     (id: TabId) => {
       if (restoringRef.current) return; // focus is on its way back to a card
+      setInPanel(false);
       setTab(id);
       scrollTo(SCROLL_Y);
     },
@@ -245,6 +250,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const handleFocusCard = useCallback(() => {
     cardLandedRef.current = true;
     restoringRef.current = false;
+    setInPanel(true);
     scrollTo(SCROLL_Y); // a card is only reachable with the tabs open
   }, [scrollTo]);
 
@@ -572,6 +578,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
                 season={season}
                 onSelectSeason={setSeason}
                 onPlayEpisode={playEpisode}
+                episodesFocusable={inPanel}
                 onFocusCard={handleFocusCard}
               />
             )}

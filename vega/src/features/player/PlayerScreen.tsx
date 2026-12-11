@@ -27,7 +27,7 @@ const VideoView = KeplerVideoView as React.ComponentType<
 >;
 
 const SEEK_STEP_SECONDS = 10;
-const HIDE_AFTER_MS = 5000;
+const HIDE_AFTER_MS = 4000;
 // While playing, save the position this often (it is also saved on pause and on exit).
 const SAVE_EVERY_MS = 30_000;
 

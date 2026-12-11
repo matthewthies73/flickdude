@@ -2,7 +2,7 @@
 // The "Episodes" tab for TV: a season picker, then the season's episodes as a row of cards
 // (still, "1. Name", runtime, a thin progress bar). An episode with no free copy is listed
 // but dimmed, and pressing it does nothing.
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TVFocusGuideView } from '@amazon-devices/react-native-kepler';
 import type { SeasonSummary } from '../../types/tmdb';
@@ -28,17 +28,24 @@ type Props = {
   /** Hands the screen a card's node (null on unmount), keyed by "s<season>e<episode>". */
   registerCard?: ((id: string, node: View | null) => void) | undefined;
   onFocusCard?: (() => void) | undefined;
+  /** False while a tab has focus: the episode cards can only be reached through the seasons. */
+  episodesFocusable?: boolean | undefined;
 };
 
 export const episodeCardId = (season: number, episode: number) => `s${season}e${episode}`;
 
-export function EpisodesPanel({ tmdbId, seasons, season, onSelectSeason, onPlayEpisode, registerCard, onFocusCard }: Props) {
+export function EpisodesPanel({ tmdbId, seasons, season, onSelectSeason, onPlayEpisode, registerCard, onFocusCard, episodesFocusable = true }: Props) {
   const focusable = useContext(PanelFocusContext);
   const { data, isPending, isError } = useSeason(tmdbId, season);
   const progress = useProgress(s => s.episodes);
   // Up from an episode goes to the season you chose, not whichever chip is nearest (or a tab).
   const chipNodes = useRef(new Map<number, View>()).current;
-  const selectedChip = chipNodes.get(season);
+  // State, not just the map: the guide below must re-render once the chip exists, or it is created
+  // with no destination and does nothing (Down from the tab row then went straight to an episode).
+  const [selectedChip, setSelectedChip] = useState<View | null>(null);
+  useEffect(() => {
+    setSelectedChip(chipNodes.get(season) ?? null);
+  }, [season, seasons.length, chipNodes]);
 
   return (
     <View testID="details-episodes">
@@ -83,7 +90,7 @@ export function EpisodesPanel({ tmdbId, seasons, season, onSelectSeason, onPlayE
                 episode={e}
                 fraction={fraction}
                 watched={p?.watched ?? false}
-                focusable={focusable}
+                focusable={focusable && episodesFocusable}
                 cardRef={node => registerCard?.(episodeCardId(season, e.number), node)}
                 onFocusCard={onFocusCard}
                 onPress={() => onPlayEpisode(season, e)}
