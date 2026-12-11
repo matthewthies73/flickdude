@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { LaneItem } from '../../types/curation';
 import { posterUrl } from '../../utils/imageUrl';
 import { px } from '../../theme/layout';
+import { colors } from '../../theme/colors';
 
 // Exported so ContentRow can use them for spacing and FlashList sizing.
 export const POSTER_WIDTH = px(200);
@@ -125,13 +126,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: px(8),
     left: px(8),
-    backgroundColor: '#e50914',
+    backgroundColor: colors.accent,
     borderRadius: px(4),
     paddingHorizontal: px(8),
     paddingVertical: px(2),
   },
   badgeText: {
-    color: '#ffffff',
+    color: colors.onAccent,
     fontSize: px(16),
     fontWeight: '700',
   },
